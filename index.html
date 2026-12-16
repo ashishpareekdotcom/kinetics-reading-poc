@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kinetics 360 • English Reading Studio (POC v1.1)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Nunito', 'Noto Sans Devanagari', 'sans-serif'],
+            hindi: ['Noto Sans Devanagari', 'Nunito', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Nunito', 'Noto Sans Devanagari', sans-serif;
+      background-color: #f3f6fb;
+      color: #1e293b;
+      overflow-x: hidden;
+    }
+
+    /* Tactile 3D buttons for young learners */
+    .btn-tactile {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+      box-shadow: 0 4px 0 rgba(15, 23, 42, 0.15);
+    }
+    .btn-tactile:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(15, 23, 42, 0.15);
+    }
+
+    .tile-tactile {
+      transition: all 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 5px 0 #cbd5e1;
+    }
+    .tile-tactile:hover {
+      transform: translateY(-2px);
+    }
+    .tile-tactile:active, .tile-tactile.tapped {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #94a3b8;
+    }
+    .tile-tactile.tapped {
+      background-color: #fef08a;
+      border-color: #eab308;
+      color: #854d0e;
+    }
+
+    /* Karaoke & Speech Word Tokens */
+    .word-token {
+      display: inline-block;
+      padding: 2px 6px;
+      margin: 2px 1px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background-color 0.1s ease, color 0.1s ease, transform 0.1s ease;
+      border: 2px solid transparent;
+    }
+    .word-token:hover {
+      background-color: #e0f2fe;
+      border-color: #7dd3fc;
+    }
+    .word-token.active-karaoke {
+      background-color: #fde047;
+      color: #0f172a;
+      transform: scale(1.07);
+      border-color: #eab308;
+      box-shadow: 0 3px 10px rgba(234, 179, 8, 0.35);
+    }
+    .word-token.spoken-done {
+      color: #1d4ed8;
+      background-color: #eff6ff;
+    }
+    .word-token.matched-word {
+      background-color: #d1fae5 !important;
+      color: #065f46 !important;
+      border-color: #34d399 !important;
+    }
+
+    @keyframes starPop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.38) rotate(-10deg); }
+      70% { transform: scale(0.92) rotate(6deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    .animate-star-pop {
+      animation: starPop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
+      70% { box-shadow: 0 0 0 12px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+    .mic-recording {
+      animation: pulseRing 1.4s infinite;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Celebratory Confetti Overlay -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Top App Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-5xl mx-auto px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white font-black text-base sm:text-lg shadow-md">
+          K3
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <h1 class="font-extrabold text-slate-900 text-sm sm:text-lg leading-tight">Kinetics 360</h1>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">POC v1.1</span>
+          </div>
+          <p class="text-[11px] text-slate-500 hidden md:block">Foundational English Reading Studio • Pure JSON Phonetics</p>
+        </div>
+      </div>
+
+      <!-- Global Speed Control + Voice Selector + JSON Editor + Stars -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5">
+        <!-- Global Speed Switcher (Applies everywhere) -->
+        <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200" title="Global Reading Speed">
+          <button
+            id="speed-slow-btn"
+            onclick="setGlobalSpeed(0.65)"
+            class="px-2.5 py-1 rounded-lg text-xs font-extrabold transition-all bg-white text-blue-700 shadow-xs"
+          >
+            🐢 0.65x
+          </button>
+          <button
+            id="speed-normal-btn"
+            onclick="setGlobalSpeed(1.0)"
+            class="px-2.5 py-1 rounded-lg text-xs font-extrabold transition-all text-slate-600"
+          >
+            🚀 1.0x
+          </button>
+        </div>
+
+        <!-- Live JSON Editor Button -->
+        <button
+          onclick="openJsonModal()"
+          class="btn-tactile px-2.5 sm:px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-extrabold flex items-center gap-1 border border-indigo-200"
+          title="Edit JSON Phonetics Live"
+        >
+          <span>{ }</span>
+          <span class="hidden sm:inline">Edit JSON</span>
+        </button>
+
+        <!-- Star Reward Counter -->
+        <div id="star-badge" class="flex items-center gap-1 bg-amber-50 border-2 border-amber-300 px-2.5 py-1 rounded-2xl shadow-xs">
+          <span class="text-lg leading-none">⭐</span>
+          <span id="star-count" class="font-black text-amber-800 text-sm sm:text-base">0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Open 6-Level Skill Ladder Navigation -->
+    <div class="bg-slate-50 border-t border-slate-200/80">
+      <div class="max-w-5xl mx-auto px-3 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar" id="level-nav">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-4 py-4 flex flex-col gap-4">
+
+    <!-- Bilingual Parent & Teacher Guidance Banner -->
+    <section class="bg-gradient-to-r from-indigo-50 via-blue-50 to-sky-50 border border-blue-200 rounded-2xl p-3.5 sm:p-4 shadow-xs">
+      <div class="flex items-start justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center text-sm font-bold shrink-0">
+            👨‍👩‍👧
+          </span>
+          <div>
+            <h2 class="text-xs sm:text-sm font-extrabold text-blue-950">
+              Parent & Teacher Guide • अभिभावक निर्देश
+            </h2>
+            <p id="level-subtitle" class="text-xs font-bold text-blue-700"></p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <!-- Voice Engine Selector (Compact) -->
+          <select
+            id="voice-select"
+            onchange="changeVoice(this.value)"
+            class="hidden md:block text-xs font-bold bg-white border border-blue-200 rounded-lg px-2 py-1 text-slate-700 max-w-[160px]"
+            title="Select TTS Voice"
+          ></select>
+          <button
+            onclick="toggleGuide()"
+            id="guide-toggle-btn"
+            class="text-xs font-bold text-blue-700 hover:text-blue-900 bg-white/90 px-2.5 py-1 rounded-lg border border-blue-200 shrink-0"
+          >
+            Hide / छुपाएं
+          </button>
+        </div>
+      </div>
+
+      <div id="guide-content" class="mt-2.5 grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs sm:text-sm">
+        <div class="bg-white/90 rounded-xl p-2.5 border border-blue-100">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-blue-600 block mb-0.5">English Instruction</span>
+          <p id="parent-en" class="text-slate-700 font-semibold leading-snug"></p>
+        </div>
+        <div class="bg-white/90 rounded-xl p-2.5 border border-blue-100 font-hindi">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-600 block mb-0.5">हिन्दी निर्देश (माता-पिता के लिए)</span>
+          <p id="parent-hi" class="text-slate-800 font-semibold leading-snug"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Encouragement Toast Banner -->
+    <div id="reward-banner" class="hidden bg-gradient-to-r from-emerald-500 to-teal-500 text-white rounded-2xl px-4 py-3 shadow-lg flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="text-3xl">🎉</span>
+        <div>
+          <p id="reward-phrase" class="font-black text-base sm:text-lg leading-tight">Yay! You did it!</p>
+          <p class="text-xs text-emerald-100 font-bold">+1 Star earned! Keep going!</p>
+        </div>
+      </div>
+      <button onclick="nextItem()" class="btn-tactile bg-white text-emerald-700 font-extrabold text-xs sm:text-sm px-4 py-2 rounded-xl shrink-0">
+        Next →
+      </button>
+    </div>
+
+    <!-- Dynamic Interactive Stage -->
+    <section id="learning-stage" class="bg-white rounded-3xl border border-slate-200 shadow-xs p-4 sm:p-7 flex-1 flex flex-col justify-between">
+      <!-- Content injected dynamically -->
+    </section>
+
+  </main>
+
+  <!-- Live Editable JSON Schema Modal -->
+  <div id="json-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50">
+        <div>
+          <h3 class="font-extrabold text-slate-900 text-base sm:text-lg">Kinetics 360 • Live JSON Phonetics Editor (v1.1)</h3>
+          <p class="text-xs text-slate-500">Edit any <code class="bg-slate-200 px-1 rounded text-indigo-700 font-bold">"tts_phonetic"</code> string below and click <strong>Apply & Test</strong> to hear changes immediately!</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="applyLiveJson()" class="btn-tactile bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl">
+            ✓ Apply & Test JSON
+          </button>
+          <button onclick="copyJsonSchema()" id="copy-json-btn" class="btn-tactile bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold px-3 py-2 rounded-xl">
+            Copy
+          </button>
+          <button onclick="closeJsonModal()" class="p-2 rounded-xl hover:bg-slate-200 text-slate-600 font-extrabold">
+            ✕
+          </button>
+        </div>
+      </div>
+      <div id="json-error-bar" class="hidden bg-rose-100 text-rose-800 text-xs font-bold px-5 py-2 border-b border-rose-200"></div>
+      <div class="p-4 flex-1 flex flex-col bg-slate-900 overflow-hidden">
+        <textarea
+          id="json-editor-textarea"
+          spellcheck="false"
+          class="w-full flex-1 bg-slate-900 text-emerald-300 font-mono text-xs leading-relaxed focus:outline-none resize-none"
+        ></textarea>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /*************************************************************************
+     * 1. STRUCTURED CURRICULUM DATA (JSON SCHEMA v1.1 - PURE TEXT PHONETICS)
+     * Tuned tts_phonetic strings eliminate schwa ("puh") and letter names ("ay")
+     *************************************************************************/
+    let READING_CURRICULUM = {
+      schema_version: "1.1",
+      app_module: "kinetics_360_english_reading",
+      encouragement_phrases: [
+        "Yay! You did it!",
+        "You are doing well!",
+        "That's awesome!",
+        "Super reading! Keep going!",
+        "Fantastic job!",
+        "You are a reading star!"
+      ],
+      levels: [
+        {
+          level_id: 1,
+          short_label: "Level 1 • Phonics A–Z",
+          title_en: "Level 1: Letter Sounds (Phonics A–Z)",
+          title_hi: "स्तर 1: अक्षरों की सही ध्वनि (Phonics A–Z)",
+          parent_instruction_en: "Tap any letter card with your child. Listen to its short phonic sound (as in the picture word) and ask your child to repeat it aloud.",
+          parent_instruction_hi: "अपने बच्चे के साथ किसी भी अक्षर कार्ड पर टैप करें। चित्र वाले शब्द के अनुसार अक्षर की सही ध्वनि सुनें और बच्चे से दोहराने को कहें।",
+          mechanic: "phonics_alphabet",
+          items: [
+            { letter: "A", phonic: "/æ/", tts_phonetic: "ae", word: "Apple", emoji: "🍎", hint_hi: "सेब" },
+            { letter: "B", phonic: "/b/", tts_phonetic: "b'", word: "Boy", emoji: "👦", hint_hi: "लड़का" },
+            { letter: "C", phonic: "/k/", tts_phonetic: "k'", word: "Cat", emoji: "🐱", hint_hi: "बिल्ली" },
+            { letter: "D", phonic: "/d/", tts_phonetic: "d'", word: "Dog", emoji: "🐶", hint_hi: "कुत्ता" },
+            { letter: "E", phonic: "/e/", tts_phonetic: "eh", word: "Egg", emoji: "🥚", hint_hi: "अंडा" },
+            { letter: "F", phonic: "/f/", tts_phonetic: "fff", word: "Fish", emoji: "🐟", hint_hi: "मछली" },
+            { letter: "G", phonic: "/g/", tts_phonetic: "g'", word: "Grapes", emoji: "🍇", hint_hi: "अंगूर" },
+            { letter: "H", phonic: "/h/", tts_phonetic: "hhh", word: "Hat", emoji: "🎩", hint_hi: "टोपी" },
+            { letter: "I", phonic: "/ɪ/", tts_phonetic: "ih", word: "Igloo", emoji: "🏠", hint_hi: "बर्फ का घर" },
+            { letter: "J", phonic: "/dʒ/", tts_phonetic: "j'", word: "Jug", emoji: "🏺", hint_hi: "जग" },
+            { letter: "K", phonic: "/k/", tts_phonetic: "k'", word: "Kite", emoji: "🪁", hint_hi: "पतंग" },
+            { letter: "L", phonic: "/l/", tts_phonetic: "lll", word: "Lion", emoji: "🦁", hint_hi: "शेर" },
+            { letter: "M", phonic: "/m/", tts_phonetic: "mmm", word: "Monkey", emoji: "🐒", hint_hi: "बंदर" },
+            { letter: "N", phonic: "/n/", tts_phonetic: "nnn", word: "Nest", emoji: "🪺", hint_hi: "घोंसला" },
+            { letter: "O", phonic: "/ɒ/", tts_phonetic: "aw", word: "Orange", emoji: "🍊", hint_hi: "संतरा" },
+            { letter: "P", phonic: "/p/", tts_phonetic: "p'", word: "Pen", emoji: "🖊️", hint_hi: "कलम" },
+            { letter: "Q", phonic: "/kw/", tts_phonetic: "kw'", word: "Queen", emoji: "👑", hint_hi: "रानी" },
+            { letter: "R", phonic: "/r/", tts_phonetic: "rrr", word: "Rabbit", emoji: "🐰", hint_hi: "खरगोश" },
+            { letter: "S", phonic: "/s/", tts_phonetic: "sss", word: "Sun", emoji: "☀️", hint_hi: "सूरज" },
+            { letter: "T", phonic: "/t/", tts_phonetic: "t'", word: "Tiger", emoji: "🐯", hint_hi: "बाघ" },
+            { letter: "U", phonic: "/ʌ/", tts_phonetic: "uh", word: "Umbrella", emoji: "☂️", hint_hi: "छाता" },
+            { letter: "V", phonic: "/v/", tts_phonetic: "vvv", word: "Van", emoji: "🚐", hint_hi: "गाड़ी" },
+            { letter: "W", phonic: "/w/", tts_phonetic: "w'", word: "Watch", emoji: "⌚", hint_hi: "घड़ी" },
+            { letter: "X", phonic: "/ks/", tts_phonetic: "ks", word: "Box", emoji: "📦", hint_hi: "डिब्बा" },
+            { letter: "Y", phonic: "/j/", tts_phonetic: "y'", word: "Yak", emoji: "🐂", hint_hi: "याक" },
+            { letter: "Z", phonic: "/z/", tts_phonetic: "zzz", word: "Zebra", emoji: "🦓", hint_hi: "ज़ेबरा" }
+          ]
+        },
+        {
+          level_id: 2,
+          short_label: "Level 2 • 3-Letter Words",
+          title_en: "Level 2: 3-Letter Blending (CVC Words)",
+          title_hi: "स्तर 2: तीन अक्षरों वाले शब्द जोड़ना",
+          parent_instruction_en: "Ask your child to tap each letter tile from left to right to hear its clipped phonic sound, then tap 'Blend Word' to join them.",
+          parent_instruction_hi: "बच्चे से बाएं से दाएं हर अक्षर पर टैप करके उसकी ध्वनि सुनने को कहें, और फिर 'Blend Word' दबाकर पूरा शब्द जोड़ना सिखाएं।",
+          mechanic: "blending_builder",
+          items: [
+            { id: "cvc_cat", word: "cat", phonemes: ["c", "a", "t"], tts_phonetics: ["k'", "ae", "t'"], emoji: "🐱", hint_hi: "बिल्ली" },
+            { id: "cvc_pin", word: "pin", phonemes: ["p", "i", "n"], tts_phonetics: ["p'", "ih", "nnn"], emoji: "📍", hint_hi: "पिन" },
+            { id: "cvc_dog", word: "dog", phonemes: ["d", "o", "g"], tts_phonetics: ["d'", "aw", "g'"], emoji: "🐶", hint_hi: "कुत्ता" },
+            { id: "cvc_sun", word: "sun", phonemes: ["s", "u", "n"], tts_phonetics: ["sss", "uh", "nnn"], emoji: "☀️", hint_hi: "सूरज" },
+            { id: "cvc_bed", word: "bed", phonemes: ["b", "e", "d"], tts_phonetics: ["b'", "eh", "d'"], emoji: "🛏️", hint_hi: "बिस्तर" },
+            { id: "cvc_hat", word: "hat", phonemes: ["h", "a", "t"], tts_phonetics: ["hhh", "ae", "t'"], emoji: "🎩", hint_hi: "टोपी" }
+          ]
+        },
+        {
+          level_id: 3,
+          short_label: "Level 3 • Blends & Sight Words",
+          title_en: "Level 3: Digraphs, Blends & Sight Words",
+          title_hi: "स्तर 3: संयुक्त अक्षर और साइट वर्ड्स",
+          parent_instruction_en: "Practice two-letter sounds ('sh', 'ch', 'tr', 'st') and common sight words. Tap tiles to blend, or tap 'Say Word' to let your child read aloud.",
+          parent_instruction_hi: "दो अक्षरों की संयुक्त ध्वनियों ('sh', 'ch', 'tr', 'st') और आम शब्दों का अभ्यास करें। जोड़ने के लिए टैप करें या बच्चे की आवाज जांचें।",
+          mechanic: "blending_and_sight",
+          items: [
+            { id: "bld_ship", type: "blend", word: "ship", phonemes: ["sh", "i", "p"], tts_phonetics: ["shhh", "ih", "p'"], emoji: "🚢", hint_hi: "जहाज़" },
+            { id: "bld_tree", type: "blend", word: "tree", phonemes: ["tr", "ee"], tts_phonetics: ["tr'", "eee"], emoji: "🌳", hint_hi: "पेड़" },
+            { id: "bld_star", type: "blend", word: "star", phonemes: ["st", "ar"], tts_phonetics: ["st'", "aar"], emoji: "⭐", hint_hi: "तारा" },
+            { id: "bld_chair", type: "blend", word: "chair", phonemes: ["ch", "air"], tts_phonetics: ["ch'", "air"], emoji: "🪑", hint_hi: "कुर्सी" },
+            { id: "sight_because", type: "sight", word: "because", phonemes: ["be", "cause"], tts_phonetics: ["be", "cause"], emoji: "💡", hint_hi: "क्योंकि (Sight Word)" },
+            { id: "sight_friend", type: "sight", word: "friend", phonemes: ["fr", "ie", "nd"], tts_phonetics: ["fr'", "eh", "nd'"], emoji: "🤝", hint_hi: "दोस्त (Sight Word)" }
+          ]
+        },
+        {
+          level_id: 4,
+          short_label: "Level 4 • Simple Sentences",
+          title_en: "Level 4: Simple Sentences (3–5 Words)",
+          title_hi: "स्तर 4: सरल वाक्य पढ़ना",
+          parent_instruction_en: "Tap 'Listen & Follow' so your child sees each word light up in exact sync with the voice. Tap any single word to hear it alone, then tap 'Read Aloud'.",
+          parent_instruction_hi: "'Listen & Follow' दबाएं ताकि बच्चा आवाज के साथ हर शब्द को चमकते हुए देखे। किसी भी एक शब्द को सुनने के लिए उस पर टैप करें।",
+          mechanic: "karaoke_and_speech",
+          items: [
+            { id: "sent_1", topic: "Animals", text: "The fat cat sat on a mat.", hint_hi: "मोटी बिल्ली चटाई पर बैठी।" },
+            { id: "sent_2", topic: "Playtime", text: "A big red ball is in the box.", hint_hi: "एक बड़ी लाल गेंद डिब्बे में है।" },
+            { id: "sent_3", topic: "Nature", text: "The bright sun shines in the sky.", hint_hi: "चमकीला सूरज आसमान में चमकता है।" },
+            { id: "sent_4", topic: "School", text: "I love to read my new book.", hint_hi: "मुझे अपनी नई किताब पढ़ना पसंद है।" }
+          ]
+        },
+        {
+          level_id: 5,
+          short_label: "Level 5 • Short Paragraphs",
+          title_en: "Level 5: Short Paragraphs (4–5 Lines)",
+          title_hi: "स्तर 5: छोटे अनुच्छेद (Paragraphs)",
+          parent_instruction_en: "Use '0.65x' speed in the top bar for beginners, or 'Paced Word-by-Word' mode so every word has a clear pause. Then let your child read aloud.",
+          parent_instruction_hi: "शुरुआती बच्चों के लिए ऊपर '0.65x' गति चुनें। किसी भी कठिन शब्द पर टैप करके उसका उच्चारण सुनें, फिर बच्चे से जोर से पढ़ने को कहें।",
+          mechanic: "karaoke_and_speech",
+          items: [
+            {
+              id: "para_1",
+              topic: "My School",
+              text: "My school is very big and clean. There are many green trees near the gate. My teachers are kind and help us learn every day. I like to play with my friends during lunch break.",
+              hint_hi: "मेरा स्कूल बहुत बड़ा और साफ है। गेट के पास कई हरे पेड़ हैं।"
+            },
+            {
+              id: "para_2",
+              topic: "The Rainy Day",
+              text: "Dark clouds cover the morning sky. Soon, cool raindrops fall on the thirsty plants. Children wear bright raincoats and jump in small puddles. Everything looks fresh and green after the rain.",
+              hint_hi: "सुबह के आसमान में काले बादल छा गए हैं। जल्द ही ठंडी बूंदें पौधों पर गिरती हैं।"
+            }
+          ]
+        },
+        {
+          level_id: 6,
+          short_label: "Level 6 • Short Stories",
+          title_en: "Level 6: Short Moral Stories",
+          title_hi: "स्तर 6: छोटी नैतिक कहानियाँ",
+          parent_instruction_en: "Each sentence is spoken and highlighted one by one so the voice never runs ahead. After listening, let your child read into the mic to turn words green!",
+          parent_instruction_hi: "प्रत्येक वाक्य एक-एक करके बोला और हाइलाइट किया जाता है ताकि आवाज आगे न भागे। सुनने के बाद बच्चे को माइक में पढ़ने दें!",
+          mechanic: "karaoke_and_speech",
+          items: [
+            {
+              id: "story_1",
+              topic: "The Thirsty Crow",
+              text: "One hot summer day, a crow was very thirsty. He flew everywhere looking for water. At last, he saw a clay pot under a tree. There was very little water at the bottom of the pot. The clever crow picked up small pebbles one by one and dropped them into the pot. Slowly, the water rose to the top. The crow drank the cool water and flew away happily.",
+              hint_hi: "नैतिक शिक्षा: जहाँ चाह वहाँ राह (Where there is a will, there is a way)."
+            },
+            {
+              id: "story_2",
+              topic: "The Lion and the Mouse",
+              text: "A big lion was sleeping under a shady tree. A little mouse ran over his paw and woke him up. The lion caught the mouse, but let him go when the mouse promised to help him one day. Later, the lion was caught in a hunter net. The little mouse heard him roar, chewed the ropes with his sharp teeth, and set the lion free.",
+              hint_hi: "नैतिक शिक्षा: दया कभी व्यर्थ नहीं जाती (Kindness is never wasted)."
+            }
+          ]
+        }
+      ]
+    };
+
+    /*************************************************************************
+     * 2. APPLICATION STATE & SPEECH SESSION TRACKER
+     *************************************************************************/
+    let state = {
+      currentLevelId: 1,
+      currentItemIndex: 0,
+      stars: 0,
+      speechRate: 0.65, // Default to Slow (0.65x) for young learners; toggleable to 1.0x
+      pacedMode: false, // Step-by-step word-by-word mode for ultra-clarity
+      selectedVoiceURI: '',
+      isSpeaking: false,
+      isListening: false,
+      activeWordIdx: -1,
+      completedWordIndices: new Set(),
+      matchedWordIndices: new Set(),
+      tappedPhonemes: new Set(),
+      guideVisible: true
+    };
+
+    let recognition = null;
+    let speechSessionId = 0; // Incremented on every cancel to kill stale timers/callbacks
+    let activeTimers = [];
+
+    function clearAllTimers() {
+      activeTimers.forEach(id => clearTimeout(id));
+      activeTimers = [];
+    }
+
+    function registerTimeout(fn, delay) {
+      const id = setTimeout(fn, delay);
+      activeTimers.push(id);
+      return id;
+    }
+
+    /*************************************************************************
+     * 3. WEB AUDIO API SYNTHESIZER (OFFLINE CHIMES & FEEDBACK TONES)
+     *************************************************************************/
+    const AudioEngine = {
+      ctx: null,
+      init() {
+        if (!this.ctx) {
+          this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      },
+      playTapTone(pitchOffset = 0) {
+        try {
+          this.init();
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(440 + pitchOffset * 50, this.ctx.currentTime);
+          gain.gain.setValueAtTime(0.16, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.14);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + 0.14);
+        } catch (e) {}
+      },
+      playSuccessChime() {
+        try {
+          this.init();
+          const notes = [523.25, 659.25, 783.99, 1046.50];
+          notes.forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            const startTime = this.ctx.currentTime + idx * 0.09;
+            osc.frequency.setValueAtTime(freq, startTime);
+            gain.gain.setValueAtTime(0.22, startTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.35);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(startTime);
+            osc.stop(startTime + 0.35);
+          });
+        } catch (e) {}
+      }
+    };
+
+    /*************************************************************************
+     * 4. HARD-RESET TTS ENGINE (FIXES SPEED CACHING & PHONETIC PLAYBACK)
+     *************************************************************************/
+    function populateVoices() {
+      const select = document.getElementById('voice-select');
+      if (!select) return;
+      const voices = window.speechSynthesis.getVoices();
+      const englishVoices = voices.filter(v => v.lang.toLowerCase().startsWith('en'));
+      if (englishVoices.length === 0) return;
+
+      // Auto-pick best default voice (prefer en-IN or natural Google/Microsoft English)
+      if (!state.selectedVoiceURI) {
+        const preferred =
+          englishVoices.find(v => v.lang.includes('en-IN')) ||
+          englishVoices.find(v => v.name.includes('Google') || v.name.includes('Natural')) ||
+          englishVoices[0];
+        if (preferred) state.selectedVoiceURI = preferred.voiceURI;
+      }
+
+      select.innerHTML = englishVoices.map(v => `
+        <option value="${v.voiceURI}" ${v.voiceURI === state.selectedVoiceURI ? 'selected' : ''}>
+          ${v.name.replace(/Microsoft |Google /g, '')} (${v.lang})
+        </option>
+      `).join('');
+    }
+
+    function changeVoice(uri) {
+      state.selectedVoiceURI = uri;
+      stopAllSpeech();
+    }
+
+    function getSelectedVoice() {
+      const voices = window.speechSynthesis.getVoices();
+      return (
+        voices.find(v => v.voiceURI === state.selectedVoiceURI) ||
+        voices.find(v => v.lang.includes('en-IN')) ||
+        voices.find(v => v.lang.toLowerCase().startsWith('en')) ||
+        null
+      );
+    }
+
+    function setGlobalSpeed(rate) {
+      state.speechRate = rate;
+      // Update header buttons
+      const slowBtn = document.getElementById('speed-slow-btn');
+      const normBtn = document.getElementById('speed-normal-btn');
+      if (rate === 0.65) {
+        slowBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold transition-all bg-white text-blue-700 shadow-xs';
+        normBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold transition-all text-slate-600';
+      } else {
+        normBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold transition-all bg-white text-blue-700 shadow-xs';
+        slowBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold transition-all text-slate-600';
+      }
+
+      // If currently speaking, restart immediately at the new speed
+      if (state.isSpeaking) {
+        stopAllSpeech();
+        const lvl = getCurrentLevel();
+        if (lvl.mechanic === 'karaoke_and_speech') {
+          const item = lvl.items[state.currentItemIndex];
+          startSentenceQueuedKaraoke(item.text);
+        }
+      } else {
+        renderStageControls();
+      }
+    }
+
+    function togglePacedMode() {
+      state.pacedMode = !state.pacedMode;
+      if (state.isSpeaking) {
+        stopAllSpeech();
+      }
+      renderStageControls();
+    }
+
+    function stopAllSpeech() {
+      speechSessionId++;
+      clearAllTimers();
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      state.isSpeaking = false;
+      state.activeWordIdx = -1;
+      updateWordHighlights();
+      renderStageControls();
+    }
+
+    /**
+     * Speaks a single phrase/phonic with a hard queue reset so browser TTS
+     * ALWAYS honors the exact current state.speechRate (0.65x vs 1.0x).
+     */
+    function speakUtteranceClean(text, rateOverride = null, onEndCallback = null) {
+      stopAllSpeech();
+      const currentSession = speechSessionId;
+      const effectiveRate = rateOverride !== null ? rateOverride : state.speechRate;
+
+      // 45ms reset delay prevents Chrome/Edge/Android WebView from ignoring rate changes
+      registerTimeout(() => {
+        if (currentSession !== speechSessionId) return;
+        if (!('speechSynthesis' in window)) return;
+
+        const utterance = new SpeechSynthesisUtterance(text);
+        const voice = getSelectedVoice();
+        if (voice) {
+          utterance.voice = voice;
+          utterance.lang = voice.lang;
+        } else {
+          utterance.lang = 'en-IN';
+        }
+        utterance.rate = effectiveRate;
+        utterance.pitch = 1.04;
+
+        utterance.onend = () => {
+          if (currentSession !== speechSessionId) return;
+          state.isSpeaking = false;
+          if (onEndCallback) onEndCallback();
+        };
+        utterance.onerror = () => {
+          if (currentSession !== speechSessionId) return;
+          state.isSpeaking = false;
+        };
+
+        state.isSpeaking = true;
+        window.speechSynthesis.speak(utterance);
+      }, 45);
+    }
+
+    /*************************************************************************
+     * 5. ZERO-LAG SENTENCE-QUEUED KARAOKE SYNCHRONIZATION
+     * Splits paragraphs/stories into sentences so timing never drifts!
+     *************************************************************************/
+    function tokenizePassageWithSentenceMap(text) {
+      // Split into sentences preserving punctuation
+      const rawSentences = text.match(/[^.!?]+[.!?]*\s*/g) || [text];
+      const sentences = [];
+      let globalWordCursor = 0;
+
+      rawSentences.forEach(rawSent => {
+        const trimmed = rawSent.trim();
+        if (!trimmed) return;
+
+        // Build exact character offset map for every word inside this sentence
+        const wordTokens = [];
+        const regex = /\S+/g;
+        let match;
+        while ((match = regex.exec(trimmed)) !== null) {
+          wordTokens.push({
+            word: match[0],
+            charStart: match.index,
+            charEnd: match.index + match[0].length,
+            globalIdx: globalWordCursor++
+          });
+        }
+
+        sentences.push({
+          text: trimmed,
+          words: wordTokens
+        });
+      });
+
+      return sentences;
+    }
+
+    function startSentenceQueuedKaraoke(fullText) {
+      stopAllSpeech();
+      const currentSession = speechSessionId;
+      state.completedWordIndices.clear();
+      state.activeWordIdx = -1;
+      updateWordHighlights();
+
+      const sentences = tokenizePassageWithSentenceMap(fullText);
+      if (sentences.length === 0) return;
+
+      state.isSpeaking = true;
+      renderStageControls();
+
+      // If user enabled "Paced Word-by-Word" mode, speak each word individually with exact lock
+      if (state.pacedMode) {
+        const allWords = sentences.flatMap(s => s.words);
+        speakWordByWordPaced(allWords, 0, currentSession);
+        return;
+      }
+
+      // Otherwise speak sentence-by-sentence with native onboundary + syllable-weighted fallback
+      speakSentenceQueue(sentences, 0, currentSession);
+    }
+
+    function speakWordByWordPaced(allWords, idx, sessionId) {
+      if (sessionId !== speechSessionId) return;
+      if (idx >= allWords.length) {
+        state.isSpeaking = false;
+        state.activeWordIdx = -1;
+        updateWordHighlights();
+        renderStageControls();
+        return;
+      }
+
+      const token = allWords[idx];
+      state.activeWordIdx = token.globalIdx;
+      updateWordHighlights();
+      scrollWordIntoView(token.globalIdx);
+
+      const cleanWord = token.word.replace(/[.,!?;:'"]/g, '') || token.word;
+      const utterance = new SpeechSynthesisUtterance(cleanWord);
+      const voice = getSelectedVoice();
+      if (voice) utterance.voice = voice;
+      utterance.rate = state.speechRate;
+
+      utterance.onend = () => {
+        if (sessionId !== speechSessionId) return;
+        state.completedWordIndices.add(token.globalIdx);
+        const pauseMs = state.speechRate < 0.8 ? 220 : 90;
+        registerTimeout(() => {
+          speakWordByWordPaced(allWords, idx + 1, sessionId);
+        }, pauseMs);
+      };
+
+      utterance.onerror = () => {
+        if (sessionId !== speechSessionId) return;
+        speakWordByWordPaced(allWords, idx + 1, sessionId);
+      };
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function speakSentenceQueue(sentences, sentenceIdx, sessionId) {
+      if (sessionId !== speechSessionId) return;
+      if (sentenceIdx >= sentences.length) {
+        state.isSpeaking = false;
+        state.activeWordIdx = -1;
+        updateWordHighlights();
+        renderStageControls();
+        return;
+      }
+
+      const sentObj = sentences[sentenceIdx];
+      const wordsInSent = sentObj.words;
+      if (wordsInSent.length === 0) {
+        speakSentenceQueue(sentences, sentenceIdx + 1, sessionId);
+        return;
+      }
+
+      // Immediately highlight the first word of this sentence when speech begins
+      let localWordCursor = 0;
+      let nativeBoundaryFired = false;
+      state.activeWordIdx = wordsInSent[0].globalIdx;
+      updateWordHighlights();
+      scrollWordIntoView(wordsInSent[0].globalIdx);
+
+      const utterance = new SpeechSynthesisUtterance(sentObj.text);
+      const voice = getSelectedVoice();
+      if (voice) {
+        utterance.voice = voice;
+        utterance.lang = voice.lang;
+      } else {
+        utterance.lang = 'en-IN';
+      }
+      utterance.rate = state.speechRate;
+      utterance.pitch = 1.02;
+
+      // 1. Primary Sync: Native onboundary charIndex mapping
+      utterance.onboundary = (event) => {
+        if (sessionId !== speechSessionId) return;
+        if (event.name === 'word') {
+          nativeBoundaryFired = true;
+          const charPos = event.charIndex;
+          // Find the word span containing or immediately following charPos
+          let matchedLocalIdx = wordsInSent.findIndex(
+            w => charPos >= w.charStart - 1 && charPos <= w.charEnd
+          );
+          if (matchedLocalIdx === -1) {
+            matchedLocalIdx = wordsInSent.findIndex(w => w.charStart >= charPos);
+          }
+          if (matchedLocalIdx !== -1) {
+            // Mark all prior words in this sentence as completed
+            for (let k = 0; k < matchedLocalIdx; k++) {
+              state.completedWordIndices.add(wordsInSent[k].globalIdx);
+            }
+            localWordCursor = matchedLocalIdx;
+            state.activeWordIdx = wordsInSent[matchedLocalIdx].globalIdx;
+            updateWordHighlights();
+            scrollWordIntoView(state.activeWordIdx);
+          }
+        }
+      };
+
+      // 2. Fallback Sync: Syllable-weighted timer (only runs if OS voice lacks onboundary)
+      const scheduleFallbackStep = (wIdx) => {
+        if (sessionId !== speechSessionId || nativeBoundaryFired || wIdx >= wordsInSent.length) return;
+        for (let k = 0; k < wIdx; k++) {
+          state.completedWordIndices.add(wordsInSent[k].globalIdx);
+        }
+        state.activeWordIdx = wordsInSent[wIdx].globalIdx;
+        updateWordHighlights();
+        scrollWordIntoView(state.activeWordIdx);
+
+        // Estimate duration based on word length + active speechRate (calibrated faster so it never lags!)
+        const wordLen = wordsInSent[wIdx].word.length;
+        const baseMs = (165 + wordLen * 32) / state.speechRate;
+        registerTimeout(() => scheduleFallbackStep(wIdx + 1), baseMs);
+      };
+
+      // Wait 240ms to see if native onboundary fires; if not, engage calibrated fallback
+      registerTimeout(() => {
+        if (!nativeBoundaryFired && sessionId === speechSessionId) {
+          scheduleFallbackStep(1);
+        }
+      }, 240);
+
+      // 3. Hard Lock on Sentence End: Snap all words in this sentence done before next sentence
+      utterance.onend = () => {
+        if (sessionId !== speechSessionId) return;
+        wordsInSent.forEach(w => state.completedWordIndices.add(w.globalIdx));
+        updateWordHighlights();
+        registerTimeout(() => {
+          speakSentenceQueue(sentences, sentenceIdx + 1, sessionId);
+        }, 140);
+      };
+
+      utterance.onerror = () => {
+        if (sessionId !== speechSessionId) return;
+        wordsInSent.forEach(w => state.completedWordIndices.add(w.globalIdx));
+        speakSentenceQueue(sentences, sentenceIdx + 1, sessionId);
+      };
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function scrollWordIntoView(globalIdx) {
+      const el = document.querySelector(`.word-token[data-idx="${globalIdx}"]`);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    function updateWordHighlights() {
+      const tokens = document.querySelectorAll('.word-token');
+      tokens.forEach((el, idx) => {
+        el.classList.toggle('active-karaoke', idx === state.activeWordIdx);
+        el.classList.toggle('spoken-done', state.completedWordIndices.has(idx) && idx !== state.activeWordIdx);
+        el.classList.toggle('matched-word', state.matchedWordIndices.has(idx));
+      });
+    }
+
+    /*************************************************************************
+     * 6. SPEECH RECOGNITION (READ ALOUD & CHECK)
+     *************************************************************************/
+    function toggleSpeechRecognition(targetText) {
+      if (state.isListening) {
+        stopSpeechRecognition();
+        return;
+      }
+
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        showInlineNotice("Speech Recognition is not supported in this browser. Click 'Simulate Pass' to test the reward loop!");
+        return;
+      }
+
+      stopAllSpeech();
+      recognition = new SpeechRecognition();
+      recognition.lang = 'en-IN';
+      recognition.continuous = true;
+      recognition.interimResults = true;
+
+      const targetWords = targetText
+        .toLowerCase()
+        .replace(/[.,!?;:'"]/g, '')
+        .split(/\s+/)
+        .filter(Boolean);
+
+      recognition.onstart = () => {
+        state.isListening = true;
+        renderStageControls();
+      };
+
+      recognition.onresult = (event) => {
+        let transcript = '';
+        for (let i = 0; i < event.results.length; i++) {
+          transcript += ' ' + event.results[i][0].transcript;
+        }
+        const spokenWords = transcript
+          .toLowerCase()
+          .replace(/[.,!?;:'"]/g, '')
+          .split(/\s+/)
+          .filter(Boolean);
+
+        targetWords.forEach((tWord, idx) => {
+          if (spokenWords.includes(tWord)) {
+            state.matchedWordIndices.add(idx);
+          }
+        });
+
+        updateWordHighlights();
+        updateAccuracyBar(targetWords.length);
+
+        if (targetWords.length > 0 && state.matchedWordIndices.size / targetWords.length >= 0.8) {
+          stopSpeechRecognition();
+          triggerRewardSuccess();
+        }
+      };
+
+      recognition.onerror = (err) => {
+        state.isListening = false;
+        renderStageControls();
+        showInlineNotice("Mic unavailable (" + err.error + "). Use 'Simulate Pass' to test the reward loop!");
+      };
+
+      recognition.onend = () => {
+        state.isListening = false;
+        renderStageControls();
+      };
+
+      try {
+        recognition.start();
+      } catch (e) {
+        state.isListening = false;
+        renderStageControls();
+      }
+    }
+
+    function stopSpeechRecognition() {
+      if (recognition) {
+        try { recognition.stop(); } catch (e) {}
+      }
+      state.isListening = false;
+      renderStageControls();
+    }
+
+    function simulateSpeechPass(wordCount) {
+      stopSpeechRecognition();
+      for (let i = 0; i < wordCount; i++) {
+        state.matchedWordIndices.add(i);
+      }
+      updateWordHighlights();
+      updateAccuracyBar(wordCount);
+      triggerRewardSuccess();
+    }
+
+    function updateAccuracyBar(totalWords) {
+      const bar = document.getElementById('accuracy-progress');
+      const label = document.getElementById('accuracy-label');
+      if (!bar || !label) return;
+      const pct = totalWords === 0 ? 0 : Math.round((state.matchedWordIndices.size / totalWords) * 100);
+      bar.style.width = pct + '%';
+      label.textContent = `${state.matchedWordIndices.size} / ${totalWords} words matched (${pct}%)`;
+    }
+
+    function showInlineNotice(msg) {
+      const el = document.getElementById('mic-notice');
+      if (el) {
+        el.textContent = msg;
+        el.classList.remove('hidden');
+      }
+    }
+
+    /*************************************************************************
+     * 7. REWARD & ENCOURAGEMENT LOOP
+     *************************************************************************/
+    function triggerRewardSuccess() {
+      state.stars += 1;
+      const starCountEl = document.getElementById('star-count');
+      const starBadgeEl = document.getElementById('star-badge');
+      starCountEl.textContent = state.stars;
+      starBadgeEl.classList.remove('animate-star-pop');
+      void starBadgeEl.offsetWidth;
+      starBadgeEl.classList.add('animate-star-pop');
+
+      AudioEngine.playSuccessChime();
+
+      const phrases = READING_CURRICULUM.encouragement_phrases;
+      const phrase = phrases[Math.floor(Math.random() * phrases.length)];
+      document.getElementById('reward-phrase').textContent = phrase;
+      document.getElementById('reward-banner').classList.remove('hidden');
+
+      registerTimeout(() => {
+        speakUtteranceClean(phrase, 1.0);
+      }, 300);
+
+      launchConfetti();
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#facc15', '#34d399', '#60a5fa', '#f472b6', '#a78bfa', '#fb923c'];
+      const particles = Array.from({ length: 75 }, () => ({
+        x: canvas.width * (0.2 + Math.random() * 0.6),
+        y: canvas.height * 0.45,
+        vx: (Math.random() - 0.5) * 14,
+        vy: -Math.random() * 14 - 4,
+        size: Math.random() * 8 + 5,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rotation: Math.random() * 360,
+        vRot: (Math.random() - 0.5) * 12
+      }));
+
+      let frame = 0;
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.45;
+          p.rotation += p.vRot;
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rotation * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+          ctx.restore();
+        });
+        frame++;
+        if (frame < 75) {
+          requestAnimationFrame(animate);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      animate();
+    }
+
+    /*************************************************************************
+     * 8. NAVIGATION & STAGE RENDERERS
+     *************************************************************************/
+    function getCurrentLevel() {
+      return READING_CURRICULUM.levels.find(l => l.level_id === state.currentLevelId);
+    }
+
+    function selectLevel(levelId) {
+      stopAllSpeech();
+      stopSpeechRecognition();
+      state.currentLevelId = levelId;
+      state.currentItemIndex = 0;
+      state.completedWordIndices.clear();
+      state.matchedWordIndices.clear();
+      state.tappedPhonemes.clear();
+      document.getElementById('reward-banner').classList.add('hidden');
+      renderAll();
+    }
+
+    function nextItem() {
+      stopAllSpeech();
+      stopSpeechRecognition();
+      const level = getCurrentLevel();
+      state.currentItemIndex = (state.currentItemIndex + 1) % level.items.length;
+      state.completedWordIndices.clear();
+      state.matchedWordIndices.clear();
+      state.tappedPhonemes.clear();
+      document.getElementById('reward-banner').classList.add('hidden');
+      renderStage();
+    }
+
+    function prevItem() {
+      stopAllSpeech();
+      stopSpeechRecognition();
+      const level = getCurrentLevel();
+      state.currentItemIndex = (state.currentItemIndex - 1 + level.items.length) % level.items.length;
+      state.completedWordIndices.clear();
+      state.matchedWordIndices.clear();
+      state.tappedPhonemes.clear();
+      document.getElementById('reward-banner').classList.add('hidden');
+      renderStage();
+    }
+
+    function toggleGuide() {
+      state.guideVisible = !state.guideVisible;
+      const content = document.getElementById('guide-content');
+      const btn = document.getElementById('guide-toggle-btn');
+      if (state.guideVisible) {
+        content.classList.remove('hidden');
+        btn.textContent = 'Hide / छुपाएं';
+      } else {
+        content.classList.add('hidden');
+        btn.textContent = 'Show / दिखाएं';
+      }
+    }
+
+    function renderLevelNav() {
+      const nav = document.getElementById('level-nav');
+      nav.innerHTML = READING_CURRICULUM.levels.map(lvl => {
+        const active = lvl.level_id === state.currentLevelId;
+        return `
+          <button
+            onclick="selectLevel(${lvl.level_id})"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition-all border ${
+              active
+                ? 'bg-blue-600 text-white border-blue-700 shadow-xs'
+                : 'bg-white text-slate-600 border-slate-200 hover:bg-blue-50 hover:text-blue-700'
+            }"
+          >
+            ${lvl.short_label}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderGuidanceBanner() {
+      const lvl = getCurrentLevel();
+      document.getElementById('level-subtitle').textContent = `${lvl.title_en} • ${lvl.title_hi}`;
+      document.getElementById('parent-en').textContent = lvl.parent_instruction_en;
+      document.getElementById('parent-hi').textContent = lvl.parent_instruction_hi;
+    }
+
+    function renderStage() {
+      const lvl = getCurrentLevel();
+      const stage = document.getElementById('learning-stage');
+
+      if (lvl.mechanic === 'phonics_alphabet') {
+        renderAlphabetStage(lvl, stage);
+      } else if (lvl.mechanic === 'blending_builder' || lvl.mechanic === 'blending_and_sight') {
+        renderBlendingStage(lvl, stage);
+      } else {
+        renderKaraokeSpeechStage(lvl, stage);
+      }
+    }
+
+    /* --- STAGE A: LEVEL 1 PHONICS ALPHABET GRID --- */
+    function renderAlphabetStage(lvl, stage) {
+      const selected = lvl.items[state.currentItemIndex];
+      stage.innerHTML = `
+        <div class="flex flex-col gap-5">
+          <!-- Featured Active Letter Spotlight -->
+          <div class="bg-gradient-to-br from-amber-50 to-orange-50 border-2 border-amber-200 rounded-3xl p-4 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-4 sm:gap-5">
+              <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-white border-2 border-amber-300 shadow-md flex flex-col items-center justify-center shrink-0">
+                <span class="text-5xl sm:text-6xl font-black text-blue-600 leading-none">${selected.letter}</span>
+                <span class="text-[11px] font-extrabold text-amber-700 mt-1">${selected.phonic} • "${selected.tts_phonetic}"</span>
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-4xl">${selected.emoji}</span>
+                  <h3 class="text-3xl sm:text-4xl font-black text-slate-900">${selected.word}</h3>
+                </div>
+                <p class="text-sm font-bold text-slate-500 mt-1 font-hindi">हिन्दी अर्थ: <span class="text-slate-800">${selected.hint_hi}</span></p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-2.5">
+              <button
+                onclick="playPhonicOnly(${state.currentItemIndex})"
+                class="btn-tactile bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold px-4 py-3 rounded-2xl text-xs sm:text-sm flex items-center gap-1.5"
+              >
+                🗣️ Sound Only ("${selected.tts_phonetic}")
+              </button>
+              <button
+                onclick="playPhonicAndWord(${state.currentItemIndex})"
+                class="btn-tactile bg-blue-600 hover:bg-blue-700 text-white font-extrabold px-4 py-3 rounded-2xl text-xs sm:text-sm flex items-center gap-1.5"
+              >
+                🔊 Sound + ${selected.word}
+              </button>
+              <button
+                onclick="triggerRewardSuccess()"
+                class="btn-tactile bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold px-4 py-3 rounded-2xl text-xs sm:text-sm"
+              >
+                ⭐ Child Repeated!
+              </button>
+            </div>
+          </div>
+
+          <!-- Full A-Z Interactive Tile Grid -->
+          <div>
+            <p class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2.5">Tap any letter below to hear its phonic sound (at ${state.speechRate}x speed):</p>
+            <div class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-9 gap-2 sm:gap-2.5">
+              ${lvl.items.map((item, idx) => {
+                const isSelected = idx === state.currentItemIndex;
+                return `
+                  <button
+                    onclick="playPhonicAndWord(${idx})"
+                    class="tile-tactile rounded-2xl p-2 sm:p-2.5 border-2 flex flex-col items-center justify-center ${
+                      isSelected
+                        ? 'bg-amber-100 border-amber-400 text-amber-950'
+                        : 'bg-slate-50 border-slate-200 text-slate-800 hover:bg-blue-50'
+                    }"
+                  >
+                    <span class="text-xl sm:text-2xl font-black">${item.letter}${item.letter.toLowerCase()}</span>
+                    <span class="text-base sm:text-lg mt-0.5">${item.emoji}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function playPhonicOnly(idx) {
+      const lvl = getCurrentLevel();
+      state.currentItemIndex = idx;
+      const item = lvl.items[idx];
+      AudioEngine.playTapTone(idx % 8);
+      renderStage();
+      speakUtteranceClean(item.tts_phonetic, state.speechRate);
+    }
+
+    function playPhonicAndWord(idx) {
+      const lvl = getCurrentLevel();
+      state.currentItemIndex = idx;
+      const item = lvl.items[idx];
+      AudioEngine.playTapTone(idx % 8);
+      renderStage();
+      // Speak clipped phonic first, then anchor word after a crisp pause
+      speakUtteranceClean(item.tts_phonetic, state.speechRate, () => {
+        registerTimeout(() => {
+          speakUtteranceClean(item.word, state.speechRate);
+        }, 280);
+      });
+    }
+
+    /* --- STAGE B: LEVELS 2 & 3 PHONICS BLENDING BUILDER --- */
+    function renderBlendingStage(lvl, stage) {
+      const item = lvl.items[state.currentItemIndex];
+      const allTapped = state.tappedPhonemes.size === item.phonemes.length;
+
+      stage.innerHTML = `
+        <div class="flex flex-col items-center text-center gap-5 my-auto">
+          <div class="w-full flex items-center justify-between text-xs font-extrabold text-slate-400">
+            <span>CARD ${state.currentItemIndex + 1} OF ${lvl.items.length}</span>
+            <span class="bg-slate-100 text-slate-600 px-3 py-1 rounded-full font-hindi">अर्थ: ${item.hint_hi}</span>
+          </div>
+
+          <div class="flex flex-col items-center">
+            <div class="text-6xl sm:text-7xl mb-1.5">${item.emoji}</div>
+            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Tap each sound tile in order (Speed: ${state.speechRate}x)</p>
+          </div>
+
+          <!-- Interactive Phoneme Tiles -->
+          <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 my-1">
+            ${item.phonemes.map((ph, idx) => {
+              const isTapped = state.tappedPhonemes.has(idx);
+              const phoneticCue = item.tts_phonetics[idx];
+              return `
+                <button
+                  onclick="tapPhonemeTile(${idx})"
+                  class="tile-tactile w-22 h-24 sm:w-26 sm:h-28 px-4 rounded-3xl border-2 text-3xl sm:text-4xl font-black flex flex-col items-center justify-center ${
+                    isTapped
+                      ? 'tapped'
+                      : 'bg-white border-slate-300 text-slate-800 hover:border-blue-400'
+                  }"
+                >
+                  <span>${ph}</span>
+                  <span class="text-[10px] font-extrabold mt-1 ${isTapped ? 'text-amber-800' : 'text-slate-400'}">
+                    "${phoneticCue}"
+                  </span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Blend Action & Mic Check -->
+          <div class="flex flex-col sm:flex-row items-center gap-3 mt-1">
+            <button
+              onclick="blendFullWord()"
+              class="btn-tactile px-7 py-3.5 rounded-2xl font-black text-base sm:text-lg flex items-center gap-2 ${
+                allTapped
+                  ? 'bg-emerald-500 hover:bg-emerald-600 text-white'
+                  : 'bg-blue-600 hover:bg-blue-700 text-white'
+              }"
+            >
+              <span>✨ Blend Word:</span>
+              <span class="underline decoration-2 underline-offset-4">${item.word}</span>
+            </button>
+
+            <button
+              onclick="toggleSpeechRecognition('${item.word}')"
+              class="btn-tactile px-5 py-3.5 rounded-2xl font-extrabold text-sm sm:text-base border-2 ${
+                state.isListening
+                  ? 'bg-red-500 text-white border-red-600 mic-recording'
+                  : 'bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100'
+              }"
+            >
+              ${state.isListening ? '🎙️ Listening...' : '🎤 Say "' + item.word + '"'}
+            </button>
+          </div>
+
+          <p id="mic-notice" class="hidden text-xs font-bold text-rose-600 bg-rose-50 px-3 py-1.5 rounded-xl border border-rose-200"></p>
+        </div>
+
+        <div class="pt-5 mt-5 border-t border-slate-100 flex items-center justify-between">
+          <button onclick="prevItem()" class="btn-tactile px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-sm">
+            ← Previous
+          </button>
+          <button onclick="nextItem()" class="btn-tactile px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-sm">
+            Next Word →
+          </button>
+        </div>
+      `;
+    }
+
+    function tapPhonemeTile(idx) {
+      const lvl = getCurrentLevel();
+      const item = lvl.items[state.currentItemIndex];
+      state.tappedPhonemes.add(idx);
+      AudioEngine.playTapTone(idx * 2);
+      renderStage();
+      speakUtteranceClean(item.tts_phonetics[idx], state.speechRate);
+    }
+
+    function blendFullWord() {
+      const lvl = getCurrentLevel();
+      const item = lvl.items[state.currentItemIndex];
+      item.phonemes.forEach((_, idx) => state.tappedPhonemes.add(idx));
+      renderStage();
+      speakUtteranceClean(item.word, state.speechRate, () => {
+        triggerRewardSuccess();
+      });
+    }
+
+    /* --- STAGE C: LEVELS 4, 5 & 6 SENTENCE-QUEUED KARAOKE & SPEECH --- */
+    function renderKaraokeSpeechStage(lvl, stage) {
+      const item = lvl.items[state.currentItemIndex];
+      const words = item.text.trim().split(/\s+/);
+
+      stage.innerHTML = `
+        <div class="flex flex-col gap-4">
+          <!-- Topic + Paced Mode Toggle -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-blue-600">${item.topic || 'Passage'} • ${state.currentItemIndex + 1}/${lvl.items.length}</span>
+              <p class="text-xs text-slate-500 font-hindi mt-0.5">${item.hint_hi}</p>
+            </div>
+
+            <!-- Paced Word-by-Word Mode Toggle -->
+            <button
+              onclick="togglePacedMode()"
+              class="px-3 py-1.5 rounded-xl text-xs font-extrabold border transition-all flex items-center gap-1.5 ${
+                state.pacedMode
+                  ? 'bg-indigo-600 text-white border-indigo-700 shadow-xs'
+                  : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200'
+              }"
+              title="Speaks one word at a time with a clear pause between words"
+            >
+              <span>${state.pacedMode ? '✓' : '○'}</span>
+              <span>Word-by-Word Paced Mode</span>
+            </button>
+          </div>
+
+          <!-- Interactive Reading Canvas -->
+          <div class="bg-amber-50/50 border-2 border-amber-200/80 rounded-3xl p-4 sm:p-7 max-h-[340px] overflow-y-auto">
+            <p class="text-[11px] font-extrabold uppercase tracking-wider text-amber-700/80 mb-2.5">
+              💡 Tap any single word to hear it at ${state.speechRate}x speed!
+            </p>
+            <div id="passage-words" class="text-xl sm:text-3xl font-bold text-slate-900 leading-relaxed select-none">
+              ${words.map((w, idx) => `
+                <span
+                  data-idx="${idx}"
+                  onclick="speakSingleWord('${w.replace(/'/g, "\\'")}', ${idx})"
+                  class="word-token ${idx === state.activeWordIdx ? 'active-karaoke' : ''} ${state.completedWordIndices.has(idx) && idx !== state.activeWordIdx ? 'spoken-done' : ''} ${state.matchedWordIndices.has(idx) ? 'matched-word' : ''}"
+                >${w}</span>
+              `).join(' ')}
+            </div>
+          </div>
+
+          <!-- Read Aloud Accuracy Meter -->
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3">
+            <div class="flex items-center justify-between text-xs font-extrabold text-slate-600 mb-1.5">
+              <span>Read Aloud Progress</span>
+              <span id="accuracy-label">${state.matchedWordIndices.size} / ${words.length} words matched (${Math.round((state.matchedWordIndices.size / words.length) * 100)}%)</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+              <div id="accuracy-progress" class="h-full bg-emerald-500 transition-all duration-300" style="width: ${Math.round((state.matchedWordIndices.size / words.length) * 100)}%"></div>
+            </div>
+          </div>
+
+          <!-- Primary Action Controls -->
+          <div id="stage-controls" class="flex flex-wrap items-center justify-center gap-2.5 pt-1"></div>
+
+          <p id="mic-notice" class="hidden text-center text-xs font-bold text-rose-600 bg-rose-50 px-3 py-2 rounded-xl border border-rose-200"></p>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="pt-4 mt-5 border-t border-slate-100 flex items-center justify-between">
+          <button onclick="prevItem()" class="btn-tactile px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs sm:text-sm">
+            ← Previous
+          </button>
+          <button onclick="resetPassage()" class="text-xs font-extrabold text-slate-400 hover:text-slate-700 underline">
+            Reset Highlights
+          </button>
+          <button onclick="nextItem()" class="btn-tactile px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs sm:text-sm">
+            Next Passage →
+          </button>
+        </div>
+      `;
+
+      renderStageControls();
+    }
+
+    function renderStageControls() {
+      const container = document.getElementById('stage-controls');
+      if (!container) return;
+      const lvl = getCurrentLevel();
+      const item = lvl.items[state.currentItemIndex];
+      const words = item.text.trim().split(/\s+/);
+
+      container.innerHTML = `
+        <button
+          onclick="${state.isSpeaking ? 'stopAllSpeech()' : `startSentenceQueuedKaraoke(\`${item.text.replace(/`/g, '')}\`)`}"
+          class="btn-tactile px-5 sm:px-6 py-3 rounded-2xl font-extrabold text-xs sm:text-base flex items-center gap-2 ${
+            state.isSpeaking
+              ? 'bg-amber-500 text-white'
+              : 'bg-blue-600 hover:bg-blue-700 text-white'
+          }"
+        >
+          ${state.isSpeaking ? '⏹️ Stop Reading' : `🔊 Listen & Follow (${state.speechRate}x)`}
+        </button>
+
+        <button
+          onclick="toggleSpeechRecognition(\`${item.text.replace(/`/g, '')}\`)"
+          class="btn-tactile px-5 sm:px-6 py-3 rounded-2xl font-extrabold text-xs sm:text-base flex items-center gap-2 border-2 ${
+            state.isListening
+              ? 'bg-red-500 text-white border-red-600 mic-recording'
+              : 'bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-700'
+          }"
+        >
+          ${state.isListening ? '🎙️ Listening... (Tap to Stop)' : '🎤 Read Aloud & Check'}
+        </button>
+
+        <button
+          onclick="simulateSpeechPass(${words.length})"
+          class="btn-tactile px-3.5 py-3 rounded-2xl font-extrabold text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300"
+        >
+          ✨ Simulate Pass
+        </button>
+      `;
+    }
+
+    function speakSingleWord(word, idx) {
+      stopAllSpeech();
+      AudioEngine.playTapTone(idx % 6);
+      state.activeWordIdx = idx;
+      updateWordHighlights();
+      const cleanWord = word.replace(/[.,!?;:'"]/g, '');
+      speakUtteranceClean(cleanWord, state.speechRate, () => {
+        state.activeWordIdx = -1;
+        updateWordHighlights();
+      });
+    }
+
+    function resetPassage() {
+      stopAllSpeech();
+      stopSpeechRecognition();
+      state.completedWordIndices.clear();
+      state.matchedWordIndices.clear();
+      document.getElementById('reward-banner').classList.add('hidden');
+      renderStage();
+    }
+
+    /*************************************************************************
+     * 9. LIVE-EDITABLE JSON SCHEMA MODAL
+     *************************************************************************/
+    function openJsonModal() {
+      const modal = document.getElementById('json-modal');
+      document.getElementById('json-error-bar').classList.add('hidden');
+      document.getElementById('json-editor-textarea').value = JSON.stringify(READING_CURRICULUM, null, 2);
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeJsonModal() {
+      const modal = document.getElementById('json-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function applyLiveJson() {
+      const raw = document.getElementById('json-editor-textarea').value;
+      const errBar = document.getElementById('json-error-bar');
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed.levels || !Array.isArray(parsed.levels)) {
+          throw new Error("Invalid schema: 'levels' array is required.");
+        }
+        READING_CURRICULUM = parsed;
+        errBar.classList.add('hidden');
+        closeJsonModal();
+        renderAll();
+      } catch (e) {
+        errBar.textContent = "JSON Syntax Error: " + e.message;
+        errBar.classList.remove('hidden');
+      }
+    }
+
+    function copyJsonSchema() {
+      const textarea = document.getElementById('json-editor-textarea');
+      textarea.select();
+      document.execCommand('copy');
+      const btn = document.getElementById('copy-json-btn');
+      btn.textContent = '✓ Copied!';
+      setTimeout(() => { btn.textContent = 'Copy'; }, 1800);
+    }
+
+    function renderAll() {
+      renderLevelNav();
+      renderGuidanceBanner();
+      renderStage();
+    }
+
+    window.speechSynthesis.onvoiceschanged = () => {
+      populateVoices();
+    };
+
+    window.onload = () => {
+      populateVoices();
+      renderAll();
+    };
+  </script>
+</body>
+</html>
