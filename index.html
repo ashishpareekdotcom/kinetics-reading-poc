@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kinetics 360 • English Reading Studio (POC v1.2)</title>
+  <title>Kinetics 360 • English Reading Studio (POC v1.2.1)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -158,7 +158,7 @@
         <div>
           <div class="flex items-center gap-1.5">
             <h1 class="font-extrabold text-slate-900 text-sm sm:text-lg leading-tight">Kinetics 360</h1>
-            <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">POC v1.2</span>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">POC v1.2.1</span>
           </div>
           <p class="text-[11px] text-slate-500 hidden md:block">Foundational English Reading Studio • 75% Smart Voice Check</p>
         </div>
@@ -383,8 +383,8 @@
           short_label: "Level 2 • 3-Letter Words",
           title_en: "Level 2: 3-Letter Blending (CVC Words)",
           title_hi: "स्तर 2: तीन अक्षरों वाले शब्द जोड़ना",
-          parent_instruction_en: "Ask your child to tap each letter tile from left to right to hear its clipped phonic sound, then tap 'Blend Word' to join them.",
-          parent_instruction_hi: "बच्चे से बाएं से दाएं हर अक्षर पर टैप करके उसकी ध्वनि सुनने को कहें, और फिर 'Blend Word' दबाकर पूरा शब्द जोड़ना सिखाएं।",
+          parent_instruction_en: "Ask your child to tap each letter tile from left to right, tap 'Blend Word' to hear them joined, and tap 'Say Word' to check pronunciation (75% match passes!).",
+          parent_instruction_hi: "बच्चे से बाएं से दाएं हर अक्षर पर टैप करने को कहें, फिर 'Blend Word' दबाकर पूरा शब्द सुनें और 'Say Word' दबाकर उच्चारण जांचें।",
           mechanic: "blending_builder",
           items: [
             { id: "cvc_cat", word: "cat", phonemes: ["c", "a", "t"], tts_phonetics: ["c", "a", "t"], emoji: "🐱", hint_hi: "बिल्ली" },
@@ -1117,7 +1117,7 @@
     function retryCurrentItem() {
       const lvl = getCurrentLevel();
       const item = lvl.items[state.currentItemIndex];
-      if (lvl.mechanic === 'blending_and_sight') {
+      if (lvl.mechanic === 'blending_builder' || lvl.mechanic === 'blending_and_sight') {
         startTimedVoiceCheck(item.word, true);
       } else if (lvl.mechanic === 'karaoke_and_speech') {
         startTimedVoiceCheck(item.text, false);
@@ -1127,7 +1127,7 @@
     function listenCurrentItem() {
       const lvl = getCurrentLevel();
       const item = lvl.items[state.currentItemIndex];
-      if (lvl.mechanic === 'blending_and_sight') {
+      if (lvl.mechanic === 'blending_builder' || lvl.mechanic === 'blending_and_sight') {
         speakUtteranceClean(item.word, state.speechRate);
       } else if (lvl.mechanic === 'karaoke_and_speech') {
         startSentenceQueuedKaraoke(item.text);
@@ -1771,7 +1771,7 @@
     function renderBlendingStage(lvl, stage) {
       const item = lvl.items[state.currentItemIndex];
       const allTapped = state.tappedPhonemes.size === item.phonemes.length;
-      const hasMicCheck = lvl.mechanic === 'blending_and_sight';
+      const hasMicCheck = lvl.mechanic === 'blending_builder' || lvl.mechanic === 'blending_and_sight';
       const isWordPassed = state.lastEvaluation && state.lastEvaluation.passed;
       const isWordMissed = state.lastEvaluation && !state.lastEvaluation.passed;
 
@@ -1880,17 +1880,7 @@
       const item = lvl.items[state.currentItemIndex];
       item.phonemes.forEach((_, idx) => state.tappedPhonemes.add(idx));
       renderStage();
-      speakUtteranceClean(item.word, state.speechRate, () => {
-        if (lvl.mechanic === 'blending_builder') {
-          applyEvaluationOutcome({
-            passed: true,
-            accuracy: 100,
-            transcript: item.word,
-            matchedCount: 1,
-            totalCount: 1
-          });
-        }
-      });
+      speakUtteranceClean(item.word, state.speechRate);
     }
 
     /* --- STAGE C: LEVELS 4, 5 & 6 SENTENCE-QUEUED KARAOKE & SPEECH --- */
