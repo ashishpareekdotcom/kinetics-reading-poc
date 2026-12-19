@@ -206,6 +206,19 @@
       </div>
     </div>
   </header>
+  <div id="voice-controls" style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:8px 12px; margin:8px 0; font-size:0.85rem;">
+  <label for="voiceSelect" style="font-weight:600; color:#334155;">Voice:</label>
+  <select id="voiceSelect" style="max-width:220px; padding:4px 8px; border-radius:8px; border:1px solid #cbd5e1; background:#fff; color:#0f172a;"></select>
+
+  <label for="pitchSlider" style="font-weight:600; color:#334155; margin-left:6px;">
+    Pitch: <span id="pitchValue">0.92</span>
+  </label>
+  <input id="pitchSlider" type="range" min="0.75" max="1.15" step="0.01" value="0.92" style="width:95px; accent-color:#2563eb;" />
+
+  <button id="testVoiceBtn" type="button" style="padding:4px 10px; border-radius:8px; border:none; background:#2563eb; color:#fff; font-weight:600; cursor:pointer;">
+    Test Voice
+  </button>
+</div>
 
   <!-- MAIN APP LAYOUT: Chapter Sidebar (Desktop) / Horizontal Scroll (Mobile) + Reading Stage -->
   <div class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-4 flex flex-col lg:flex-row gap-4 sm:gap-5">
@@ -1294,6 +1307,7 @@
         };
 
         state.isSpeaking = true;
+        applyK360Voice(utterance);
         window.speechSynthesis.speak(utterance);
       }, 45);
     }
@@ -1385,6 +1399,7 @@
         speakWordByWordPaced(allWords, idx + 1, sessionId);
       };
 
+      applyK360Voice(utterance);
       window.speechSynthesis.speak(utterance);
     }
 
@@ -1478,6 +1493,7 @@
         speakSentenceQueue(sentences, sentenceIdx + 1, sessionId);
       };
 
+      applyK360Voice(utterance);
       window.speechSynthesis.speak(utterance);
     }
 
@@ -2075,5 +2091,127 @@
       renderAll();
     };
   </script>
+  <script>
+  const VOICE_STORE_KEY = "k360_selected_voice";
+  const PITCH_STORE_KEY = "k360_voice_pitch";
+
+  let k360Voices = [];
+  let selectedVoice = null;
+  let selectedPitch = parseFloat(localStorage.getItem(PITCH_STORE_KEY)) || 0.92;
+
+  const PREFERRED_KEYWORDS = [
+    "neerja",   // Microsoft Edge natural Indian female
+    "prabhat",  // Microsoft Edge natural Indian male
+    "heera",    // Windows Indian English
+    "rishi",    // Apple Indian English
+    "veena",    // Apple Indian English
+    "google english (india)",
+    "en-in",
+    "en_in"
+  ];
+
+  function scoreVoice(v) {
+    const name = (v.name || "").toLowerCase();
+    const lang = (v.lang || "").toLowerCase();
+    if (name.includes("natural") && lang.includes("en-in")) return 100;
+    if (name.includes("online") && lang.includes("en-in")) return 95;
+    for (let i = 0; i < PREFERRED_KEYWORDS.length; i++) {
+      if (name.includes(PREFERRED_KEYWORDS[i]) || lang.includes(PREFERRED_KEYWORDS[i])) {
+        return 90 - i;
+      }
+    }
+    if (lang.startsWith("en-gb")) return 40;
+    if (lang.startsWith("en-")) return 20;
+    return 0;
+  }
+
+  function loadIndianVoices() {
+    const all = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+    if (!all.length) return;
+
+    // Keep English voices sorted with Indian English first
+    k360Voices = all
+      .filter(v => (v.lang || "").toLowerCase().startsWith("en"))
+      .sort((a, b) => scoreVoice(b) - scoreVoice(a));
+
+    const select = document.getElementById("voiceSelect");
+    if (!select) return;
+
+    const savedName = localStorage.getItem(VOICE_STORE_KEY);
+    select.innerHTML = "";
+
+    k360Voices.forEach(v => {
+      const opt = document.createElement("option");
+      opt.value = v.name;
+      const tag = (v.lang || "").toLowerCase().includes("en-in") ? "🇮🇳 " : "";
+      opt.textContent = `${tag}${v.name} (${v.lang})`;
+      select.appendChild(opt);
+    });
+
+    // Pick saved voice if still available, else best-scored Indian voice
+    selectedVoice =
+      k360Voices.find(v => v.name === savedName) ||
+      k360Voices[0] ||
+      all[0];
+
+    if (selectedVoice) select.value = selectedVoice.name;
+  }
+
+  // Call this right before speechSynthesis.speak(utterance)
+  function applyK360Voice(utterance) {
+    if (selectedVoice) {
+      utterance.voice = selectedVoice;
+      utterance.lang = selectedVoice.lang || "en-IN";
+    } else {
+      utterance.lang = "en-IN";
+    }
+    utterance.pitch = selectedPitch;
+    return utterance;
+  }
+
+  // Wire up controls
+  (function initVoiceControls() {
+    const select = document.getElementById("voiceSelect");
+    const slider = document.getElementById("pitchSlider");
+    const pitchLabel = document.getElementById("pitchValue");
+    const testBtn = document.getElementById("testVoiceBtn");
+
+    if (slider && pitchLabel) {
+      slider.value = selectedPitch;
+      pitchLabel.textContent = selectedPitch.toFixed(2);
+      slider.addEventListener("input", () => {
+        selectedPitch = parseFloat(slider.value);
+        pitchLabel.textContent = selectedPitch.toFixed(2);
+        localStorage.setItem(PITCH_STORE_KEY, String(selectedPitch));
+      });
+    }
+
+    if (select) {
+      select.addEventListener("change", () => {
+        selectedVoice = k360Voices.find(v => v.name === select.value) || null;
+        if (selectedVoice) {
+          localStorage.setItem(VOICE_STORE_KEY, selectedVoice.name);
+        }
+      });
+    }
+
+    if (testBtn) {
+      testBtn.addEventListener("click", () => {
+        window.speechSynthesis.cancel();
+        setTimeout(() => {
+          const u = new SpeechSynthesisUtterance("Hello! Let us read together slowly and clearly.");
+          u.rate = 0.85;
+          applyK360Voice(u);
+          window.speechSynthesis.speak(u);
+        }, 45);
+      });
+    }
+
+    loadIndianVoices();
+    if (window.speechSynthesis && "onvoiceschanged" in window.speechSynthesis) {
+      window.speechSynthesis.onvoiceschanged = loadIndianVoices;
+    }
+  })();
+</script>
 </body>
 </html>
