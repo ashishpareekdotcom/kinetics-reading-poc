@@ -1,0 +1,2079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kinetics 360 • Class 1 Reading Homework</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Nunito & Noto Sans Devanagari -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Nunito', 'Noto Sans Devanagari', 'sans-serif'],
+            hindi: ['Noto Sans Devanagari', 'Nunito', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Nunito', 'Noto Sans Devanagari', sans-serif;
+      background-color: #f4f7fb;
+      color: #1e293b;
+      overflow-x: hidden;
+    }
+
+    /* Tactile buttons for kids */
+    .btn-tactile {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+      box-shadow: 0 4px 0 rgba(15, 23, 42, 0.14);
+    }
+    .btn-tactile:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(15, 23, 42, 0.14);
+    }
+
+    /* Word pills inside reading passage */
+    .word-token {
+      display: inline-block;
+      padding: 2px 7px;
+      margin: 3px 2px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background-color 0.12s ease, color 0.12s ease, transform 0.12s ease, border-color 0.12s ease;
+      border: 2px solid transparent;
+    }
+    .word-token:hover {
+      background-color: #e0f2fe;
+      border-color: #7dd3fc;
+    }
+    .word-token.active-karaoke {
+      background-color: #fde047;
+      color: #0f172a;
+      transform: scale(1.07);
+      border-color: #eab308;
+      box-shadow: 0 3px 10px rgba(234, 179, 8, 0.35);
+    }
+    .word-token.spoken-done {
+      color: #1d4ed8;
+      background-color: #eff6ff;
+    }
+    .word-token.matched-word {
+      background-color: #d1fae5 !important;
+      color: #065f46 !important;
+      border-color: #34d399 !important;
+    }
+    .word-token.missed-word {
+      background-color: #fef3c7 !important;
+      color: #92400e !important;
+      border-color: #f59e0b !important;
+      text-decoration: underline wavy #d97706 1.5px;
+      text-underline-offset: 4px;
+    }
+
+    /* Star bounce animation */
+    @keyframes starPop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.38) rotate(-10deg); }
+      70% { transform: scale(0.92) rotate(6deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    .animate-star-pop {
+      animation: starPop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Pulsing microphone ring */
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
+      70% { box-shadow: 0 0 0 14px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+    .mic-recording-ring {
+      animation: pulseRing 1.3s infinite;
+    }
+
+    /* Soundwave bars */
+    @keyframes eqBounce {
+      0%, 100% { transform: scaleY(0.3); }
+      50% { transform: scaleY(1); }
+    }
+    .eq-bar {
+      width: 4px;
+      height: 22px;
+      border-radius: 9999px;
+      background-color: #ef4444;
+      transform-origin: center;
+      animation: eqBounce 0.65s ease-in-out infinite;
+    }
+    .eq-bar:nth-child(1) { animation-delay: 0.0s; }
+    .eq-bar:nth-child(2) { animation-delay: 0.15s; }
+    .eq-bar:nth-child(3) { animation-delay: 0.3s; }
+    .eq-bar:nth-child(4) { animation-delay: 0.1s; }
+    .eq-bar:nth-child(5) { animation-delay: 0.25s; }
+
+    /* Confetti canvas overlay */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Celebratory Confetti Overlay -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- 1. TOP HEADER BAR -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white font-black text-lg shadow-md shrink-0">
+          K3
+        </div>
+        <div>
+          <h1 class="font-extrabold text-slate-900 text-sm sm:text-lg leading-tight">
+            Kinetics 360 • <span class="text-indigo-700" id="header-class-label">Class 1</span> Reading Homework
+          </h1>
+          <p class="text-[11px] sm:text-xs font-semibold text-slate-500" id="header-book-title">
+            Storyline: A Book of English Reader (Class 1)
+          </p>
+        </div>
+      </div>
+
+      <!-- Controls: Speed Toggle + JSON Loader + Progress Badges -->
+      <div class="flex items-center flex-wrap gap-2">
+        <!-- Global Speed Toggle: 0.65x Slow | 1.0x Normal | Paced -->
+        <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200" role="group" aria-label="Reading Speed">
+          <button
+            id="mode-slow-btn"
+            onclick="setSpeedMode('slow')"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition-all bg-white text-blue-700 shadow-xs"
+          >
+            🐢 0.65x Slow
+          </button>
+          <button
+            id="mode-normal-btn"
+            onclick="setSpeedMode('normal')"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition-all text-slate-600"
+          >
+            🚀 1.0x Normal
+          </button>
+          <button
+            id="mode-paced-btn"
+            onclick="setSpeedMode('paced')"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition-all text-slate-600"
+            title="Speaks one word at a time with a clear pause"
+          >
+            👣 Paced
+          </button>
+        </div>
+
+        <!-- Edit / Load JSON Modal Button -->
+        <button
+          onclick="openJsonModal()"
+          class="btn-tactile px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-extrabold flex items-center gap-1.5 border border-indigo-200"
+          title="Inspect, copy, or load a new class JSON"
+        >
+          <span>{ }</span>
+          <span class="hidden sm:inline">Edit / Load JSON</span>
+          <span class="sm:hidden">JSON</span>
+        </button>
+
+        <!-- Completed Parts Badge -->
+        <div class="flex items-center gap-1.5 bg-emerald-50 border-2 border-emerald-200 px-2.5 py-1 rounded-2xl text-xs font-extrabold text-emerald-800">
+          <span>✅</span>
+          <span id="completed-parts-badge">0 / 39 parts done</span>
+        </div>
+
+        <!-- Star Progress Counter -->
+        <div id="star-badge" class="flex items-center gap-1 bg-amber-50 border-2 border-amber-300 px-2.5 py-1 rounded-2xl shadow-xs">
+          <span class="text-base leading-none">⭐</span>
+          <span id="star-count" class="font-black text-amber-800 text-sm sm:text-base">0</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN APP LAYOUT: Chapter Sidebar (Desktop) / Horizontal Scroll (Mobile) + Reading Stage -->
+  <div class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-4 flex flex-col lg:flex-row gap-4 sm:gap-5">
+
+    <!-- 2. CHAPTER NAVIGATION SIDEBAR / HORIZONTAL BAR -->
+    <aside class="lg:w-72 xl:w-80 shrink-0">
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-xs p-3 sm:p-4 lg:sticky lg:top-24">
+        <div class="flex items-center justify-between mb-2.5 px-1">
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+            Chapters (<span id="chapter-count">11</span>)
+          </h2>
+          <span class="text-[10px] font-bold text-slate-400" title="Chapter 2 was not present in the uploaded PDF booklet">
+            Ch. 2 not in PDF
+          </span>
+        </div>
+
+        <nav id="chapter-nav" class="flex lg:flex-col gap-2 overflow-x-auto lg:overflow-y-auto lg:max-h-[calc(100vh-170px)] no-scrollbar pb-1">
+          <!-- Populated dynamically -->
+        </nav>
+      </div>
+    </aside>
+
+    <!-- 3. MAIN READING HOMEWORK STAGE -->
+    <main class="flex-1 min-w-0 flex flex-col gap-4">
+
+      <!-- Bilingual Parent Instruction Card -->
+      <section class="bg-gradient-to-r from-indigo-50 via-blue-50 to-sky-50 border border-blue-200 rounded-2xl p-3.5 sm:p-4 shadow-xs">
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center text-sm font-bold shrink-0">
+              👨‍👩‍👧
+            </span>
+            <div>
+              <h2 class="text-xs sm:text-sm font-extrabold text-blue-950">
+                Parent Guide • अभिभावक निर्देश
+              </h2>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <select
+              id="voice-select"
+              onchange="changeVoice(this.value)"
+              class="hidden sm:block text-xs font-bold bg-white border border-blue-200 rounded-lg px-2 py-1 text-slate-700 max-w-[165px]"
+              title="Select TTS Voice"
+            ></select>
+            <button
+              onclick="toggleParentGuide()"
+              id="guide-toggle-btn"
+              class="text-xs font-bold text-blue-700 hover:text-blue-900 bg-white/90 px-2.5 py-1 rounded-lg border border-blue-200 shrink-0"
+            >
+              Hide
+            </button>
+          </div>
+        </div>
+        <div id="guide-content" class="mt-2.5 grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs sm:text-sm">
+          <div class="bg-white/90 rounded-xl p-2.5 border border-blue-100">
+            <p class="text-slate-700 font-semibold leading-snug">
+              First tap <strong>'Listen &amp; Follow'</strong> so your child hears each word light up in sync. Tap any single word to hear it alone, then tap <strong>'Read Aloud'</strong> for homework check.
+            </p>
+          </div>
+          <div class="bg-white/90 rounded-xl p-2.5 border border-blue-100 font-hindi">
+            <p class="text-slate-800 font-semibold leading-snug">
+              पहले <strong>'Listen &amp; Follow'</strong> दबाएं ताकि बच्चा हर शब्द को आवाज़ के साथ चमकते हुए देखे। किसी भी एक शब्द को सुनने के लिए उस पर टैप करें, फिर होमवर्क जांचने के लिए <strong>'Read Aloud'</strong> दबाएं।
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Active Reading Card -->
+      <section id="reading-stage" class="bg-white rounded-3xl border border-slate-200 shadow-xs p-4 sm:p-7 flex flex-col gap-5">
+        <!-- Populated dynamically -->
+      </section>
+
+      <!-- 5. TWO-WAY VOICE FEEDBACK BANNER -->
+      <section id="feedback-banner" class="hidden rounded-3xl border-2 p-4 sm:p-5 shadow-md transition-all">
+        <!-- Populated dynamically on Pass (>=75%) or Try Again (<75%) -->
+      </section>
+
+    </main>
+  </div>
+
+  <!-- LIVE JSON EDITOR / LOADER MODAL -->
+  <div id="json-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50">
+        <div>
+          <h3 class="font-extrabold text-slate-900 text-base sm:text-lg">Kinetics 360 • Reading JSON Editor / Loader</h3>
+          <p class="text-xs text-slate-500">Inspect, copy, or paste a new class JSON (e.g., Class 2) and click <strong>Apply &amp; Reload</strong>.</p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button onclick="applyLiveJson()" class="btn-tactile bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl">
+            ✓ Apply &amp; Reload
+          </button>
+          <button onclick="resetDefaultJson()" class="btn-tactile bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold px-3 py-2 rounded-xl">
+            ↺ Reset Class 1
+          </button>
+          <button onclick="copyJsonSchema()" id="copy-json-btn" class="btn-tactile bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold px-3 py-2 rounded-xl">
+            Copy JSON
+          </button>
+          <button onclick="closeJsonModal()" class="p-2 rounded-xl hover:bg-slate-200 text-slate-600 font-extrabold">
+            ✕
+          </button>
+        </div>
+      </div>
+      <div id="json-error-bar" class="hidden bg-rose-100 text-rose-800 text-xs font-bold px-5 py-2 border-b border-rose-200"></div>
+      <div class="p-4 flex-1 flex flex-col bg-slate-900 overflow-hidden">
+        <textarea
+          id="json-editor-textarea"
+          spellcheck="false"
+          class="w-full flex-1 bg-slate-900 text-emerald-300 font-mono text-xs leading-relaxed focus:outline-none resize-none"
+        ></textarea>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /*************************************************************************
+     * 1. EMBEDDED CLASS 1 READING JSON DATA (11 Chapters, 39 Parts/Stanzas)
+     * Source: Storyline: A Book of English Reader (Class 1)
+     *************************************************************************/
+    const DEFAULT_BOOK_DATA = {
+      "schema_version": "1.0",
+      "class_id": "class_1",
+      "class_label": "Class 1",
+      "book_title": "Storyline: A Book of English Reader (Class 1)",
+      "chapters": [
+        {
+          "chapter_number": 1,
+          "chapter_id": "c1_ch1",
+          "chapter_title": "Nimo and the School Bag",
+          "chapter_title_hi": "नीमो और स्कूल बैग",
+          "type": "story",
+          "parts": [
+            {
+              "id": "c1_ch1_p1",
+              "topic": "Part 1",
+              "text": "Hi! I am Nimo. I am packing my school bag. My family is helping me. Father: Nimo, keep your books. You will read them. Mother: Put in your pencil. It has a sharp tip. You will write with it.",
+              "hint_hi": "नीमो अपना स्कूल बैग पैक कर रहा है और मम्मी-पापा उसकी मदद कर रहे हैं।"
+            },
+            {
+              "id": "c1_ch1_p2",
+              "topic": "Part 2",
+              "text": "Grandpa: Keep your eraser. You will rub with it. Grandma: These are your colours. Keep them. You will enjoy painting with them. Uncle: Don't forget your brushes. You will paint the pictures with them. Aunt: You can take your crayon box. You will fill colour with them.",
+              "hint_hi": "दादा, दादी, चाचा और चाची नीमो को रबड़, रंग, ब्रश और क्रेयॉन रखने को कहते हैं।"
+            },
+            {
+              "id": "c1_ch1_p3",
+              "topic": "Part 3",
+              "text": "Nimo puts two books in his bag. He puts three pencils in his box. He puts one eraser in it. He puts his box of four colours and two brushes. He keeps his box of twelve crayons.",
+              "hint_hi": "नीमो अपनी किताबें, पेंसिल, रबड़, रंग, ब्रश और क्रेयॉन बैग में रखता है।"
+            },
+            {
+              "id": "c1_ch1_p4",
+              "topic": "Part 4",
+              "text": "Nimo then closes his bag. He is ready for the school. He says 'bye'. He goes to the school in a yellow school bus.",
+              "hint_hi": "नीमो बैग बंद करता है, सबको बाय कहता है और पीली बस से स्कूल जाता है।"
+            }
+          ]
+        },
+        {
+          "chapter_number": 3,
+          "chapter_id": "c1_ch3",
+          "chapter_title": "I Want the Moon",
+          "chapter_title_hi": "मुझे चाँद चाहिए",
+          "type": "story",
+          "parts": [
+            {
+              "id": "c1_ch3_p1",
+              "topic": "Part 1",
+              "text": "The mother and the father are at the dining table for the dinner. Mother: I love to eat chapatis with vegetables and salad. This pickle is also very tasty. Father: I start with fresh fruits. Then I eat rice. I eat the sweets last.",
+              "hint_hi": "मम्मी और पापा खाने की मेज़ पर रात का खाना खा रहे हैं।"
+            },
+            {
+              "id": "c1_ch3_p2",
+              "topic": "Part 2",
+              "text": "Mother: Where is Sanjay? Sanjay has turned his chair to the other side. He is sad. He is looking at the sky. Father: My son, come and have dinner. Mother: Come and have chapatis, fruits and sweets. Sanjay: No, no! I don't want to eat anything.",
+              "hint_hi": "संजय उदास होकर आसमान देख रहा है और खाना खाने से मना करता है।"
+            },
+            {
+              "id": "c1_ch3_p3",
+              "topic": "Part 3",
+              "text": "Mother: You don't want food? Then tell me what you want my son. Sanjay walks to the window and points to the moon. Sanjay: I want the moon to play with! Mother: I will bring the moon near you, dear son. Sanjay: Hurry up! Mother: Can you wait two minutes?",
+              "hint_hi": "संजय खिड़की से चाँद की ओर इशारा करके कहता है कि उसे खेलने के लिए चाँद चाहिए।"
+            },
+            {
+              "id": "c1_ch3_p4",
+              "topic": "Part 4",
+              "text": "Mother gets water in a pot. She puts it on a table near the window. Now, Sanjay can see the moon in the pot. Sanjay: Hurrah! I can touch the moon! I can play with it. Mother: What about dinner now? Sanjay: Yes, I want dinner. I am so hungry. Sanjay has got the moon. He has his dinner. The mother, the father and Sanjay are all happy.",
+              "hint_hi": "मम्मी बर्तन में पानी लाती हैं जिसमें चाँद दिखता है। संजय खुश होकर खाना खा लेता है।"
+            }
+          ]
+        },
+        {
+          "chapter_number": 4,
+          "chapter_id": "c1_ch4",
+          "chapter_title": "Mice are Nice",
+          "chapter_title_hi": "चूहे अच्छे होते हैं",
+          "type": "poem",
+          "parts": [
+            {
+              "id": "c1_ch4_p1",
+              "topic": "Stanza 1",
+              "text": "Their ears are pink, Their teeth are white. They run about The house at night.",
+              "hint_hi": "उनके कान गुलाबी और दाँत सफ़ेद होते हैं, वे रात में घर में दौड़ते हैं।"
+            },
+            {
+              "id": "c1_ch4_p2",
+              "topic": "Stanza 2",
+              "text": "They nibble things They shouldn't touch. And no one seems To like them much. But I think mice Are nice.",
+              "hint_hi": "वे चीज़ें कुतरते हैं, पर कवि को चूहे अच्छे लगते हैं।"
+            }
+          ]
+        },
+        {
+          "chapter_number": 5,
+          "chapter_id": "c1_ch5",
+          "chapter_title": "The Nine Kittens",
+          "chapter_title_hi": "नौ बिल्ली के बच्चे",
+          "type": "story",
+          "parts": [
+            {
+              "id": "c1_ch5_p1",
+              "topic": "Part 1",
+              "text": "Rinky has nine kittens. They are naughty. They are always moving about in the whole house. She is taking their photos to send to grandpa. Jackie is sleeping on the sofa. Popsy is playing with a ball of wool. Fluffy is chasing a mouse.",
+              "hint_hi": "रिंकी के पास नौ शरारती बिल्ली के बच्चे हैं। वह दादाजी के लिए उनकी फोटो ले रही है।"
+            },
+            {
+              "id": "c1_ch5_p2",
+              "topic": "Part 2",
+              "text": "Tommy is sitting under the table. Pixie is sitting next to the fish bowl. Tammy is entering in from the window. Tinkle is jumping over the stool. Rimpy is standing behind the chair. Bobo is playing in front of the tree.",
+              "hint_hi": "बाकी बिल्ली के बच्चे मेज़, खिड़की, स्टूल, कुर्सी और पेड़ के पास खेल रहे हैं।"
+            },
+            {
+              "id": "c1_ch5_p3",
+              "topic": "Part 3",
+              "text": "Rinky loves her naughty kittens. She is going to collect them all and put them in the basket.",
+              "hint_hi": "रिंकी अपने सभी बच्चों से प्यार करती है और उन्हें टोकरी में रखने वाली है।"
+            }
+          ]
+        },
+        {
+          "chapter_number": 6,
+          "chapter_id": "c1_ch6",
+          "chapter_title": "The Little Seed",
+          "chapter_title_hi": "छोटा बीज",
+          "type": "story",
+          "parts": [
+            {
+              "id": "c1_ch6_p1",
+              "topic": "Part 1",
+              "text": "Tina was six years old. Her mother gave her a mango. She ate the mango. It was very sweet. She threw away the seed. Suddenly, Tina heard a tiny voice. It was coming from the seed.",
+              "hint_hi": "टीना ने आम खाकर गुठली फेंक दी, तभी गुठली से एक छोटी सी आवाज़ आई।"
+            },
+            {
+              "id": "c1_ch6_p2",
+              "topic": "Part 2",
+              "text": "Tina, don't throw me away. Hide me under the soft earth. You will see the magic. Tina dug a hole with the help of her grandfather. She put the mango seed in the hole and put soil over the seed. Grandfather told Tina to water it every day and said, Now you will see the magic.",
+              "hint_hi": "दादाजी की मदद से टीना ने बीज मिट्टी में दबाया और रोज़ पानी देने लगी।"
+            },
+            {
+              "id": "c1_ch6_p3",
+              "topic": "Part 3",
+              "text": "After a few days, a baby plant came out. Tina said, Look at the baby plant, grandfather! Is this the magic of the seed? Grandfather said, Wait and see. There is more magic! The little plant began to grow. It grew very big. It grew for many years. Tina was a big girl now. She was ten years old.",
+              "hint_hi": "कुछ दिनों बाद नन्हा पौधा निकला और धीरे-धीरे बड़ा होता गया।"
+            },
+            {
+              "id": "c1_ch6_p4",
+              "topic": "Part 4",
+              "text": "The little plant was a big tree! Tina said, A small seed has become a huge tree. That is the magic! Grandfather said, Wait a little more. There will be more magic! It was a lovely day in the month of March. Tina woke up early. She looked out of the window. The mango tree was full of small flowers.",
+              "hint_hi": "पौधा बड़ा पेड़ बन गया और मार्च में उस पर छोटे-छोटे फूल आ गए।"
+            },
+            {
+              "id": "c1_ch6_p5",
+              "topic": "Part 5",
+              "text": "Oh, look at the flowers! This is the magic, said Tina. Once again, grandfather said, Wait a little. There will be more magic! One day, Tina saw more magic! There were tiny green mangoes on the tree. Soon the mangoes grew big and yellow. Grandfather said, Tina, call your friends. The mangoes are ripe. We can eat them. Tina and her friends ate the mangoes! They were sweet and juicy. This is the magic of a seed! said grandfather.",
+              "hint_hi": "पेड़ पर मीठे पीले आम लगे और टीना ने दोस्तों के साथ आम खाए।"
+            }
+          ]
+        },
+        {
+          "chapter_number": 7,
+          "chapter_id": "c1_ch7",
+          "chapter_title": "The Wind",
+          "chapter_title_hi": "हवा",
+          "type": "poem",
+          "parts": [
+            {
+              "id": "c1_ch7_p1",
+              "topic": "Stanza 1",
+              "text": "Come, little leaves, said the wind one day, Come over the meadows with me and play. Put on your dresses of red and gold; For summer is gone, and the days grow cold.",
+              "hint_hi": "हवा छोटी पत्तियों को लाल और सुनहरे कपड़े पहनकर खेलने बुलाती है।"
+            },
+            {
+              "id": "c1_ch7_p2",
+              "topic": "Stanza 2",
+              "text": "Soon as the leaves heard the wind's loud call, Down they came fluttering, one and all. O'er the brown field then they danced and flew, Singing the soft little songs they knew.",
+              "hint_hi": "हवा की पुकार सुनकर सारी पत्तियाँ नाचती-गाती हुई नीचे उड़ने लगीं।"
+            }
+          ]
+        },
+        {
+          "chapter_number": 8,
+          "chapter_id": "c1_ch8",
+          "chapter_title": "School in the Forest",
+          "chapter_title_hi": "जंगल में स्कूल",
+          "type": "story",
+          "parts": [
+            {
+              "id": "c1_ch8_p1",
+              "topic": "Part 1",
+              "text": "Miss Frozzie: Hello everyone! Today is the Annual Day of our school. Please take turns to tell us about yourselves. Daisy: Hi! I'm Daisy. I'm a duck. I can swim. I eat seed, grain and small fish. I can quack, quack, quack. Lumpy: Good morning, everyone! I am Lumpy. I am a giraffe. I have a long neck. I eat leaves from the tall trees. I am the tallest mammal on the earth.",
+              "hint_hi": "जंगल के स्कूल में वार्षिकोत्सव है। बत्तख और जिराफ अपना परिचय देते हैं।"
+            },
+            {
+              "id": "c1_ch8_p2",
+              "topic": "Part 2",
+              "text": "Zazu: Hi! I'm Zazu. I'm a bird. I can fly. I can sing. I can chirp, chirp, chirp! Felix: Good morning! I am Felix. I am a cat. I drink milk. I chase mice. I can meow, meow, meow! Koko: Hello friends! I am Koko. I am a monkey. I can swing on trees. I eat bananas. I can jump, jump, jump!",
+              "hint_hi": "चिड़िया, बिल्ली और बंदर अपने बारे में बताते हैं।"
+            },
+            {
+              "id": "c1_ch8_p3",
+              "topic": "Part 3",
+              "text": "Kermit: Hello! I'm Kermit. I'm a frog. I can hop. I can swim. I can croak, croak, croak! Miss Frozzie: Well done, everyone! The students are now in the playground.",
+              "hint_hi": "मेंढक अपना परिचय देता है और फिर सभी बच्चे खेल के मैदान में जाते हैं।"
+            },
+            {
+              "id": "c1_ch8_p4",
+              "topic": "Part 4",
+              "text": "Duck: I can swim. Can you? Peacock: No, I cannot swim. But I can fly and dance too. Frog: Yes, I can swim easily. Monkey: I can climb a tree. Can you? Elephant: No, I cannot. Cat: Yes, I can.",
+              "hint_hi": "जानवर एक-दूसरे से पूछते हैं कि कौन तैर और चढ़ सकता है।"
+            },
+            {
+              "id": "c1_ch8_p5",
+              "topic": "Part 5",
+              "text": "Pink Bird: I can fly. Can you? Giraffe: No, I cannot. Green Bird: Yes, I can. Cat: I can catch mice. Can you? Other Animals: No, we cannot! Miss Frozzie: Now, sing with me! In school we study, learn and play; And make new friends every day.",
+              "hint_hi": "अंत में सभी बच्चे स्कूल का प्यारा गाना गाते हैं।"
+            }
+          ]
+        },
+        {
+          "chapter_number": 9,
+          "chapter_id": "c1_ch9",
+          "chapter_title": "Save Water",
+          "chapter_title_hi": "पानी बचाओ",
+          "type": "story",
+          "parts": [
+            {
+              "id": "c1_ch9_p1",
+              "topic": "Part 1",
+              "text": "In the morning, Karan wakes up. He wants to brush his teeth. He holds the brush under the tap. But there is no water! Only a few drops from the tap fall on his hand. He calls his mother, Mom!",
+              "hint_hi": "सुबह ब्रश करते समय करण के नल में पानी नहीं आता।"
+            },
+            {
+              "id": "c1_ch9_p2",
+              "topic": "Part 2",
+              "text": "His mother comes running. There is no water. How will I bathe? Karan asks. I have told you so many times to turn the tap off. Now all the water in the tank is over, replies mother. Karan is silent. He never turns the taps off. I will not do it again, he thinks.",
+              "hint_hi": "मम्मी समझाती हैं कि नल खुला छोड़ने से टंकी का पानी खत्म हो गया।"
+            },
+            {
+              "id": "c1_ch9_p3",
+              "topic": "Part 3",
+              "text": "On his way out, Karan sees the plants in the dry pots. Their leaves are curled up. At school, Karan does not forget to turn the taps off. Clouds fill the sky at night and it rains and rains and rains.",
+              "hint_hi": "करण स्कूल में नल बंद करता है और रात को तेज़ बारिश होती है।"
+            },
+            {
+              "id": "c1_ch9_p4",
+              "topic": "Part 4",
+              "text": "Next morning, Karan shouts, Mom! Dad! They come running. Look! Karan points to the four buckets full of water. I put them out yesterday to save the rainwater. Now when it is hot and dry, we can use this water for the plants, can we not?",
+              "hint_hi": "करण बारिश का पानी चार बाल्टियों में जमा करके पौधों के लिए बचाता है।"
+            },
+            {
+              "id": "c1_ch9_p5",
+              "topic": "Part 5",
+              "text": "Of course we can, my little son, says Dad, as he hugs Karan. This is not just saving water. It is storing water. We can use it when we do not have water in the taps. You are smart, Karan, says mother. Karan smiles happily.",
+              "hint_hi": "मम्मी-पापा करण की समझदारी से बहुत खुश होते हैं।"
+            }
+          ]
+        },
+        {
+          "chapter_number": 10,
+          "chapter_id": "c1_ch10",
+          "chapter_title": "Ride a Toy Horse",
+          "chapter_title_hi": "खिलौने घोड़े की सवारी",
+          "type": "poem",
+          "parts": [
+            {
+              "id": "c1_ch10_p1",
+              "topic": "Stanza 1",
+              "text": "Ride a toy horse, To Banbury Cross. To see a fine lady, Upon a white horse.",
+              "hint_hi": "सफ़ेद घोड़े पर बैठी एक सुंदर महिला को देखने जाने की कविता।"
+            },
+            {
+              "id": "c1_ch10_p2",
+              "topic": "Stanza 2",
+              "text": "Rings on her fingers, And bells on her toes. She shall have music, Wherever she goes.",
+              "hint_hi": "उसके हाथों में अंगूठियाँ और पैरों में घुँघरू हैं, जिससे हर जगह संगीत गूँजता है।"
+            }
+          ]
+        },
+        {
+          "chapter_number": 11,
+          "chapter_id": "c1_ch11",
+          "chapter_title": "The Telephone Call",
+          "chapter_title_hi": "टेलीफोन कॉल",
+          "type": "story",
+          "parts": [
+            {
+              "id": "c1_ch11_p1",
+              "topic": "Part 1",
+              "text": "Akash was very happy to see the new telephone in the house. It was a big red telephone. Akash went running to it to press its keys and call up his friend. But his mother stopped him.",
+              "hint_hi": "आकाश घर में नया लाल टेलीफोन देखकर बहुत खुश होता है।"
+            },
+            {
+              "id": "c1_ch11_p2",
+              "topic": "Part 2",
+              "text": "No, Akash. Papa will teach you how to use it. Let papa return from office, she said. Akash became sad but he obeyed his mother. He sat by the telephone all day.",
+              "hint_hi": "मम्मी कहती हैं कि पापा सिखाएंगे। आकाश उनकी बात मानकर वहीं बैठ जाता है।"
+            },
+            {
+              "id": "c1_ch11_p3",
+              "topic": "Part 3",
+              "text": "While his mother was outdoors putting the clothes up the clothesline, the telephone rang, Tring, tring. Akash looked around. His mother was not inside the house. He picked up the receiver.",
+              "hint_hi": "मम्मी के बाहर जाने पर फोन बजता है और आकाश रिसीवर उठाता है।"
+            },
+            {
+              "id": "c1_ch11_p4",
+              "topic": "Part 4",
+              "text": "The voice on the other side said, Hello! What is your name? Where do you live? Akash was about to tell his name and address when he remembered what his parents had taught him. Never tell a stranger your name and address. Akash did not answer and kept down the phone. He went running outdoors to tell his mother about the telephone call.",
+              "hint_hi": "अजनबी को अपना नाम और पता न बताकर आकाश समझदारी दिखाता है और मम्मी को बताता है।"
+            }
+          ]
+        },
+        {
+          "chapter_number": 12,
+          "chapter_id": "c1_ch12",
+          "chapter_title": "Robby at the Zoo",
+          "chapter_title_hi": "रॉबी चिड़ियाघर में",
+          "type": "story",
+          "parts": [
+            {
+              "id": "c1_ch12_p1",
+              "topic": "Part 1",
+              "text": "Robby goes to the zoo with his mother. It has a red gate. He sees many animals at the zoo. Elephant: That is a big animal. It has a very long nose. It is grey in colour. Lion: That is a big yellow animal. It roars! It is eating meat.",
+              "hint_hi": "रॉबी मम्मी के साथ चिड़ियाघर जाता है और हाथी व शेर देखता है।"
+            },
+            {
+              "id": "c1_ch12_p2",
+              "topic": "Part 2",
+              "text": "Monkeys: Those are small brown animals. They have long tails. Zebra: That is a black and white animal. It is eating grass. Giraffe: That tall animal has spots. It has a very long neck.",
+              "hint_hi": "वह बंदर, ज़ेबरा और लंबी गर्दन वाले जिराफ को देखता है।"
+            },
+            {
+              "id": "c1_ch12_p3",
+              "topic": "Part 3",
+              "text": "Bear: There is a furry animal. It has black fur. Crocodile: There is an animal in the water. It has sharp teeth. It is green in colour. Robby: Can I feed them? Mother: No! Look at that board. You must not give food to zoo animals. Zoo Signboard: Do Not Feed The Animals.",
+              "hint_hi": "रॉबी भालू और मगरमच्छ देखता है। मम्मी उसे जानवरों को खाना देने से मना करती हैं।"
+            }
+          ]
+        }
+      ]
+    };
+
+    const PASS_THRESHOLD = 75;
+    const ENCOURAGEMENT_PHRASES = [
+      "Yay! You did it!",
+      "You are doing well!",
+      "That's awesome!",
+      "Super reading! Keep going!"
+    ];
+    const RETRY_PHRASES = [
+      "Good try! Tap Listen and try again.",
+      "Almost there! Let's listen once and say it again.",
+      "Nice effort! Try speaking clearly one more time."
+    ];
+
+    /*************************************************************************
+     * 2. STATE & LOCALSTORAGE PERSISTENCE
+     *************************************************************************/
+    let bookData = JSON.parse(JSON.stringify(DEFAULT_BOOK_DATA));
+
+    const STORAGE_KEY_STARS = 'k360_hw_stars_v1';
+    const STORAGE_KEY_COMPLETED = 'k360_hw_completed_v1';
+
+    let state = {
+      chapterIdx: 0,
+      partIdx: 0,
+      stars: 0,
+      completedParts: new Set(),
+      speedMode: 'slow', // 'slow' (0.65x) | 'normal' (1.0x) | 'paced' (0.7x word-by-word)
+      selectedVoiceURI: '',
+      guideVisible: true,
+      hintVisible: true,
+      isSpeaking: false,
+      isListening: false,
+      activeWordIdx: -1,
+      completedWordIndices: new Set(),
+      matchedWordIndices: new Set(),
+      missedWordIndices: new Set(),
+      recTargetText: '',
+      recTotalMs: 6000,
+      recRemainingMs: 6000,
+      recLiveTranscript: '',
+      lastEvaluation: null
+    };
+
+    function loadProgress() {
+      try {
+        const savedStars = parseInt(localStorage.getItem(STORAGE_KEY_STARS) || '0', 10);
+        if (!isNaN(savedStars)) state.stars = savedStars;
+        const savedParts = JSON.parse(localStorage.getItem(STORAGE_KEY_COMPLETED) || '[]');
+        if (Array.isArray(savedParts)) state.completedParts = new Set(savedParts);
+      } catch (e) {}
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY_STARS, String(state.stars));
+        localStorage.setItem(STORAGE_KEY_COMPLETED, JSON.stringify(Array.from(state.completedParts)));
+      } catch (e) {}
+    }
+
+    function getEffectiveRate() {
+      if (state.speedMode === 'normal') return 1.0;
+      if (state.speedMode === 'paced') return 0.7;
+      return 0.65;
+    }
+
+    function getTotalPartsCount() {
+      return bookData.chapters.reduce((sum, ch) => sum + (ch.parts ? ch.parts.length : 0), 0);
+    }
+
+    let recognition = null;
+    let recSessionId = 0;
+    let recHardTimeout = null;
+    let recCountdownInterval = null;
+    let speechSessionId = 0;
+    let activeTimers = [];
+
+    function clearAllTimers() {
+      activeTimers.forEach(id => clearTimeout(id));
+      activeTimers = [];
+    }
+
+    function registerTimeout(fn, delay) {
+      const id = setTimeout(fn, delay);
+      activeTimers.push(id);
+      return id;
+    }
+
+    /*************************************************************************
+     * 3. WEB AUDIO API (OFFLINE HAPPY CHIME & GENTLE RETRY TONE)
+     *************************************************************************/
+    const AudioEngine = {
+      ctx: null,
+      init() {
+        if (!this.ctx) {
+          this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      },
+      playTapTone(pitchOffset = 0) {
+        try {
+          this.init();
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(440 + pitchOffset * 40, this.ctx.currentTime);
+          gain.gain.setValueAtTime(0.14, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.12);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + 0.12);
+        } catch (e) {}
+      },
+      playSuccessChime() {
+        try {
+          this.init();
+          const notes = [523.25, 659.25, 783.99, 1046.50];
+          notes.forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            const t = this.ctx.currentTime + idx * 0.09;
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.22, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.35);
+          });
+        } catch (e) {}
+      },
+      playGentleRetryTone() {
+        try {
+          this.init();
+          const notes = [329.63, 392.00];
+          notes.forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            const t = this.ctx.currentTime + idx * 0.14;
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.18, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.28);
+          });
+        } catch (e) {}
+      }
+    };
+
+    /*************************************************************************
+     * 4. INDIAN-ENGLISH PHONETIC NORMALIZATION + LEVENSHTEIN MATCHER (75%)
+     *************************************************************************/
+    function normalizeForKidsSpeech(rawWord) {
+      let w = rawWord.toLowerCase().replace(/[^a-z0-9]/g, '');
+      if (!w) return '';
+      w = w
+        .replace(/^th/, 'd')
+        .replace(/th/g, 't')
+        .replace(/v/g, 'w')
+        .replace(/sh/g, 's')
+        .replace(/ph/g, 'f')
+        .replace(/ck/g, 'k')
+        .replace(/q/g, 'k')
+        .replace(/z/g, 's')
+        .replace(/(.)\1+/g, '$1');
+      if (w.length > 3 && w.endsWith('e')) {
+        w = w.slice(0, -1);
+      }
+      return w;
+    }
+
+    function levenshteinDistance(a, b) {
+      if (a === b) return 0;
+      if (!a.length) return b.length;
+      if (!b.length) return a.length;
+      const matrix = Array.from({ length: b.length + 1 }, (_, i) => [i]);
+      for (let j = 0; j <= a.length; j++) matrix[0][j] = j;
+      for (let i = 1; i <= b.length; i++) {
+        for (let j = 1; j <= a.length; j++) {
+          const cost = b[i - 1] === a[j - 1] ? 0 : 1;
+          matrix[i][j] = Math.min(
+            matrix[i - 1][j] + 1,
+            matrix[i][j - 1] + 1,
+            matrix[i - 1][j - 1] + cost
+          );
+        }
+      }
+      return matrix[b.length][a.length];
+    }
+
+    function computeWordSimilarityPercent(targetRaw, spokenRaw) {
+      const tClean = targetRaw.toLowerCase().replace(/[^a-z0-9]/g, '');
+      const sClean = spokenRaw.toLowerCase().replace(/[^a-z0-9]/g, '');
+      if (!tClean || !sClean) return 0;
+      if (tClean === sClean) return 100;
+
+      const rawDist = levenshteinDistance(tClean, sClean);
+      const rawMax = Math.max(tClean.length, sClean.length);
+      const rawSim = ((rawMax - rawDist) / rawMax) * 100;
+
+      const tPhon = normalizeForKidsSpeech(tClean);
+      const sPhon = normalizeForKidsSpeech(sClean);
+      if (tPhon && tPhon === sPhon) return 96;
+
+      const phonDist = levenshteinDistance(tPhon, sPhon);
+      const phonMax = Math.max(tPhon.length, sPhon.length, 1);
+      const phonSim = ((phonMax - phonDist) / phonMax) * 100;
+
+      return Math.round(Math.max(rawSim, phonSim));
+    }
+
+    function evaluateSpeechAgainstTarget(targetText, spokenTranscript) {
+      const targetWords = targetText
+        .trim()
+        .split(/\s+/)
+        .map(w => w.replace(/[.,!?;:'"]/g, ''))
+        .filter(Boolean);
+
+      const spokenWords = (spokenTranscript || '')
+        .trim()
+        .split(/\s+/)
+        .map(w => w.replace(/[.,!?;:'"]/g, ''))
+        .filter(Boolean);
+
+      state.matchedWordIndices.clear();
+      state.missedWordIndices.clear();
+
+      if (targetWords.length === 0) {
+        return { passed: false, accuracy: 0, transcript: '', matchedCount: 0, totalCount: 0 };
+      }
+
+      if (spokenWords.length === 0) {
+        targetWords.forEach((_, idx) => state.missedWordIndices.add(idx));
+        return { passed: false, accuracy: 0, transcript: '', matchedCount: 0, totalCount: targetWords.length };
+      }
+
+      let searchStart = 0;
+      let matchedCount = 0;
+
+      targetWords.forEach((tWord, tIdx) => {
+        const windowStart = Math.max(0, searchStart - 2);
+        const windowEnd = Math.min(spokenWords.length, searchStart + 7);
+        let bestSim = 0;
+        let bestPos = -1;
+
+        for (let i = windowStart; i < windowEnd; i++) {
+          const sim = computeWordSimilarityPercent(tWord, spokenWords[i]);
+          if (sim > bestSim) {
+            bestSim = sim;
+            bestPos = i;
+          }
+        }
+
+        if (bestSim < PASS_THRESHOLD) {
+          for (let i = 0; i < spokenWords.length; i++) {
+            const sim = computeWordSimilarityPercent(tWord, spokenWords[i]);
+            if (sim > bestSim) {
+              bestSim = sim;
+              bestPos = i;
+            }
+          }
+        }
+
+        if (bestSim >= PASS_THRESHOLD) {
+          state.matchedWordIndices.add(tIdx);
+          matchedCount++;
+          if (bestPos >= searchStart) searchStart = bestPos + 1;
+        } else {
+          state.missedWordIndices.add(tIdx);
+        }
+      });
+
+      const accuracy = Math.round((matchedCount / targetWords.length) * 100);
+      return {
+        passed: accuracy >= PASS_THRESHOLD,
+        accuracy,
+        transcript: spokenTranscript.trim(),
+        matchedCount,
+        totalCount: targetWords.length
+      };
+    }
+
+    /*************************************************************************
+     * 5. TIMED VOICE RECORDING + COUNTDOWN AUTO-STOP
+     *************************************************************************/
+    function startTimedVoiceCheck() {
+      if (state.isListening) {
+        finishAndEvaluateRecording();
+        return;
+      }
+
+      const part = getCurrentPart();
+      if (!part) return;
+
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        showInlineNotice("Microphone speech recognition is not supported in this browser. Use 'Simulate Pass' or 'Simulate Try Again' below to test!");
+        return;
+      }
+
+      stopAllSpeech();
+      cleanupRecordingTimers();
+
+      const wordCount = part.text.trim().split(/\s+/).filter(Boolean).length;
+      const durationMs = Math.min(30000, Math.max(5000, wordCount * 1200));
+
+      recSessionId++;
+      const currentRecSession = recSessionId;
+
+      state.isListening = true;
+      state.recTargetText = part.text;
+      state.recTotalMs = durationMs;
+      state.recRemainingMs = durationMs;
+      state.recLiveTranscript = '';
+      state.lastEvaluation = null;
+      state.matchedWordIndices.clear();
+      state.missedWordIndices.clear();
+
+      document.getElementById('feedback-banner').classList.add('hidden');
+      renderStage();
+
+      recognition = new SpeechRecognition();
+      recognition.lang = 'en-IN';
+      recognition.continuous = true;
+      recognition.interimResults = true;
+
+      let finalTranscriptAccum = '';
+      let latestInterim = '';
+      let speechEndGraceTimer = null;
+
+      recognition.onresult = (event) => {
+        if (currentRecSession !== recSessionId) return;
+        let interim = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const piece = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            finalTranscriptAccum += ' ' + piece;
+          } else {
+            interim += ' ' + piece;
+          }
+        }
+        latestInterim = interim;
+        state.recLiveTranscript = (finalTranscriptAccum + ' ' + latestInterim).trim();
+        updateLiveRecordingUI();
+      };
+
+      recognition.onspeechend = () => {
+        if (currentRecSession !== recSessionId) return;
+        clearTimeout(speechEndGraceTimer);
+        speechEndGraceTimer = setTimeout(() => {
+          if (currentRecSession === recSessionId && state.isListening) {
+            finishAndEvaluateRecording();
+          }
+        }, 1200);
+      };
+
+      recognition.onerror = (err) => {
+        if (currentRecSession !== recSessionId) return;
+        if (err.error === 'no-speech') return;
+        cleanupRecordingTimers();
+        state.isListening = false;
+        renderStage();
+        showInlineNotice(`Mic notice (${err.error}). Allow mic permission or use the Simulate buttons below.`);
+      };
+
+      recognition.onend = () => {
+        if (currentRecSession !== recSessionId) return;
+        if (state.isListening) {
+          finishAndEvaluateRecording();
+        }
+      };
+
+      const startTime = Date.now();
+      recCountdownInterval = setInterval(() => {
+        if (currentRecSession !== recSessionId || !state.isListening) {
+          clearInterval(recCountdownInterval);
+          return;
+        }
+        const elapsed = Date.now() - startTime;
+        state.recRemainingMs = Math.max(0, durationMs - elapsed);
+        updateLiveRecordingUI();
+      }, 100);
+
+      recHardTimeout = setTimeout(() => {
+        if (currentRecSession === recSessionId && state.isListening) {
+          finishAndEvaluateRecording();
+        }
+      }, durationMs);
+
+      try {
+        recognition.start();
+      } catch (e) {
+        cleanupRecordingTimers();
+        state.isListening = false;
+        renderStage();
+      }
+    }
+
+    function cleanupRecordingTimers() {
+      clearTimeout(recHardTimeout);
+      clearInterval(recCountdownInterval);
+      recHardTimeout = null;
+      recCountdownInterval = null;
+    }
+
+    function cancelRecordingSilently() {
+      recSessionId++;
+      cleanupRecordingTimers();
+      state.isListening = false;
+      if (recognition) {
+        try { recognition.stop(); } catch (e) {}
+        recognition = null;
+      }
+    }
+
+    function finishAndEvaluateRecording() {
+      recSessionId++;
+      cleanupRecordingTimers();
+      state.isListening = false;
+
+      if (recognition) {
+        try { recognition.stop(); } catch (e) {}
+        recognition = null;
+      }
+
+      const evalResult = evaluateSpeechAgainstTarget(state.recTargetText, state.recLiveTranscript);
+      applyEvaluationOutcome(evalResult);
+    }
+
+    function simulateVoiceOutcome(shouldPass) {
+      const part = getCurrentPart();
+      if (!part) return;
+      cancelRecordingSilently();
+
+      const words = part.text.trim().split(/\s+/);
+      const simulatedSpoken = shouldPass
+        ? part.text
+        : words.slice(0, Math.max(1, Math.floor(words.length * 0.35))).join(' ');
+
+      const evalResult = evaluateSpeechAgainstTarget(part.text, simulatedSpoken);
+      applyEvaluationOutcome(evalResult);
+    }
+
+    function applyEvaluationOutcome(evalResult) {
+      const part = getCurrentPart();
+      if (evalResult.passed) {
+        const phrase = ENCOURAGEMENT_PHRASES[Math.floor(Math.random() * ENCOURAGEMENT_PHRASES.length)];
+        evalResult.feedbackPhrase = phrase;
+        state.lastEvaluation = evalResult;
+
+        state.stars += 1;
+        if (part && part.id) {
+          state.completedParts.add(part.id);
+        }
+        saveProgress();
+        updateHeaderStats();
+        renderChapterNav();
+
+        const starBadgeEl = document.getElementById('star-badge');
+        starBadgeEl.classList.remove('animate-star-pop');
+        void starBadgeEl.offsetWidth;
+        starBadgeEl.classList.add('animate-star-pop');
+
+        AudioEngine.playSuccessChime();
+        launchConfetti();
+        renderStage();
+        renderFeedbackBanner();
+
+        registerTimeout(() => {
+          speakUtteranceClean(phrase, getEffectiveRate());
+        }, 280);
+      } else {
+        const retryPhrase = RETRY_PHRASES[Math.floor(Math.random() * RETRY_PHRASES.length)];
+        evalResult.feedbackPhrase = retryPhrase;
+        state.lastEvaluation = evalResult;
+
+        AudioEngine.playGentleRetryTone();
+        renderStage();
+        renderFeedbackBanner();
+
+        registerTimeout(() => {
+          speakUtteranceClean(retryPhrase, getEffectiveRate());
+        }, 250);
+      }
+    }
+
+    function updateLiveRecordingUI() {
+      const timerLabel = document.getElementById('rec-timer-label');
+      const progressBar = document.getElementById('rec-countdown-bar');
+      const liveTextEl = document.getElementById('rec-live-transcript');
+
+      if (timerLabel) {
+        timerLabel.textContent = (state.recRemainingMs / 1000).toFixed(1) + 's left';
+      }
+      if (progressBar && state.recTotalMs > 0) {
+        const pct = Math.max(0, Math.min(100, (state.recRemainingMs / state.recTotalMs) * 100));
+        progressBar.style.width = pct + '%';
+      }
+      if (liveTextEl) {
+        liveTextEl.textContent = state.recLiveTranscript
+          ? `"${state.recLiveTranscript}"`
+          : 'Listening for your voice...';
+      }
+    }
+
+    function showInlineNotice(msg) {
+      const el = document.getElementById('mic-notice');
+      if (el) {
+        el.textContent = msg;
+        el.classList.remove('hidden');
+      }
+    }
+
+    /*************************************************************************
+     * 6. HARD-RESET TTS ENGINE & SENTENCE-QUEUED KARAOKE SYNCHRONIZATION
+     *************************************************************************/
+    function populateVoices() {
+      const select = document.getElementById('voice-select');
+      if (!select) return;
+      const voices = window.speechSynthesis.getVoices();
+      const englishVoices = voices.filter(v => v.lang.toLowerCase().startsWith('en'));
+      if (!englishVoices.length) return;
+
+      if (!state.selectedVoiceURI) {
+        const preferred =
+          englishVoices.find(v => v.lang.includes('en-IN')) ||
+          englishVoices.find(v => v.name.includes('Google') || v.name.includes('Natural')) ||
+          englishVoices[0];
+        if (preferred) state.selectedVoiceURI = preferred.voiceURI;
+      }
+
+      select.innerHTML = englishVoices.map(v => `
+        <option value="${v.voiceURI}" ${v.voiceURI === state.selectedVoiceURI ? 'selected' : ''}>
+          ${v.name.replace(/Microsoft |Google /g, '')} (${v.lang})
+        </option>
+      `).join('');
+    }
+
+    function changeVoice(uri) {
+      state.selectedVoiceURI = uri;
+      stopAllSpeech();
+    }
+
+    function getSelectedVoice() {
+      const voices = window.speechSynthesis.getVoices();
+      return (
+        voices.find(v => v.voiceURI === state.selectedVoiceURI) ||
+        voices.find(v => v.lang.includes('en-IN')) ||
+        voices.find(v => v.lang.toLowerCase().startsWith('en')) ||
+        null
+      );
+    }
+
+    function setSpeedMode(mode) {
+      state.speedMode = mode;
+      const btns = {
+        slow: document.getElementById('mode-slow-btn'),
+        normal: document.getElementById('mode-normal-btn'),
+        paced: document.getElementById('mode-paced-btn')
+      };
+      Object.keys(btns).forEach(k => {
+        if (k === mode) {
+          btns[k].className = 'px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition-all bg-white text-blue-700 shadow-xs';
+        } else {
+          btns[k].className = 'px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition-all text-slate-600';
+        }
+      });
+
+      const wasSpeaking = state.isSpeaking;
+      stopAllSpeech();
+      if (wasSpeaking) {
+        listenCurrentPart();
+      }
+    }
+
+    function stopAllSpeech() {
+      speechSessionId++;
+      clearAllTimers();
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      state.isSpeaking = false;
+      state.activeWordIdx = -1;
+      updateWordHighlights();
+      renderActionButtons();
+    }
+
+    function speakUtteranceClean(text, rateOverride = null, onEndCallback = null) {
+      stopAllSpeech();
+      const currentSession = speechSessionId;
+      const effectiveRate = rateOverride !== null ? rateOverride : getEffectiveRate();
+
+      registerTimeout(() => {
+        if (currentSession !== speechSessionId) return;
+        if (!('speechSynthesis' in window)) return;
+
+        const utterance = new SpeechSynthesisUtterance(text);
+        const voice = getSelectedVoice();
+        if (voice) {
+          utterance.voice = voice;
+          utterance.lang = voice.lang;
+        } else {
+          utterance.lang = 'en-IN';
+        }
+        utterance.rate = effectiveRate;
+        utterance.pitch = 1.03;
+
+        utterance.onend = () => {
+          if (currentSession !== speechSessionId) return;
+          state.isSpeaking = false;
+          renderActionButtons();
+          if (onEndCallback) onEndCallback();
+        };
+        utterance.onerror = () => {
+          if (currentSession !== speechSessionId) return;
+          state.isSpeaking = false;
+          renderActionButtons();
+        };
+
+        state.isSpeaking = true;
+        window.speechSynthesis.speak(utterance);
+      }, 45);
+    }
+
+    function tokenizePassageWithSentenceMap(text) {
+      const rawSentences = text.match(/[^.!?]+[.!?]*\s*/g) || [text];
+      const sentences = [];
+      let globalWordCursor = 0;
+
+      rawSentences.forEach(rawSent => {
+        const trimmed = rawSent.trim();
+        if (!trimmed) return;
+
+        const wordTokens = [];
+        const regex = /\S+/g;
+        let match;
+        while ((match = regex.exec(trimmed)) !== null) {
+          wordTokens.push({
+            word: match[0],
+            charStart: match.index,
+            charEnd: match.index + match[0].length,
+            globalIdx: globalWordCursor++
+          });
+        }
+        sentences.push({ text: trimmed, words: wordTokens });
+      });
+
+      return sentences;
+    }
+
+    function listenCurrentPart() {
+      const part = getCurrentPart();
+      if (!part) return;
+
+      stopAllSpeech();
+      const currentSession = speechSessionId;
+      state.completedWordIndices.clear();
+      state.activeWordIdx = -1;
+      updateWordHighlights();
+
+      const sentences = tokenizePassageWithSentenceMap(part.text);
+      if (!sentences.length) return;
+
+      state.isSpeaking = true;
+      renderActionButtons();
+
+      // 45ms reset buffer so rate change always applies
+      registerTimeout(() => {
+        if (currentSession !== speechSessionId) return;
+        if (state.speedMode === 'paced') {
+          const allWords = sentences.flatMap(s => s.words);
+          speakWordByWordPaced(allWords, 0, currentSession);
+        } else {
+          speakSentenceQueue(sentences, 0, currentSession);
+        }
+      }, 45);
+    }
+
+    function speakWordByWordPaced(allWords, idx, sessionId) {
+      if (sessionId !== speechSessionId) return;
+      if (idx >= allWords.length) {
+        state.isSpeaking = false;
+        state.activeWordIdx = -1;
+        updateWordHighlights();
+        renderActionButtons();
+        return;
+      }
+
+      const token = allWords[idx];
+      state.activeWordIdx = token.globalIdx;
+      updateWordHighlights();
+      scrollWordIntoView(token.globalIdx);
+
+      const cleanWord = token.word.replace(/[.,!?;:'"]/g, '') || token.word;
+      const utterance = new SpeechSynthesisUtterance(cleanWord);
+      const voice = getSelectedVoice();
+      if (voice) utterance.voice = voice;
+      utterance.rate = getEffectiveRate();
+
+      utterance.onend = () => {
+        if (sessionId !== speechSessionId) return;
+        state.completedWordIndices.add(token.globalIdx);
+        registerTimeout(() => {
+          speakWordByWordPaced(allWords, idx + 1, sessionId);
+        }, 210);
+      };
+      utterance.onerror = () => {
+        if (sessionId !== speechSessionId) return;
+        speakWordByWordPaced(allWords, idx + 1, sessionId);
+      };
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function speakSentenceQueue(sentences, sentenceIdx, sessionId) {
+      if (sessionId !== speechSessionId) return;
+      if (sentenceIdx >= sentences.length) {
+        state.isSpeaking = false;
+        state.activeWordIdx = -1;
+        updateWordHighlights();
+        renderActionButtons();
+        return;
+      }
+
+      const sentObj = sentences[sentenceIdx];
+      const wordsInSent = sentObj.words;
+      if (!wordsInSent.length) {
+        speakSentenceQueue(sentences, sentenceIdx + 1, sessionId);
+        return;
+      }
+
+      const rate = getEffectiveRate();
+      let nativeBoundaryFired = false;
+      state.activeWordIdx = wordsInSent[0].globalIdx;
+      updateWordHighlights();
+      scrollWordIntoView(wordsInSent[0].globalIdx);
+
+      const utterance = new SpeechSynthesisUtterance(sentObj.text);
+      const voice = getSelectedVoice();
+      if (voice) {
+        utterance.voice = voice;
+        utterance.lang = voice.lang;
+      } else {
+        utterance.lang = 'en-IN';
+      }
+      utterance.rate = rate;
+      utterance.pitch = 1.02;
+
+      utterance.onboundary = (event) => {
+        if (sessionId !== speechSessionId) return;
+        if (event.name === 'word') {
+          nativeBoundaryFired = true;
+          const charPos = event.charIndex;
+          let matchedLocalIdx = wordsInSent.findIndex(
+            w => charPos >= w.charStart - 1 && charPos <= w.charEnd
+          );
+          if (matchedLocalIdx === -1) {
+            matchedLocalIdx = wordsInSent.findIndex(w => w.charStart >= charPos);
+          }
+          if (matchedLocalIdx !== -1) {
+            for (let k = 0; k < matchedLocalIdx; k++) {
+              state.completedWordIndices.add(wordsInSent[k].globalIdx);
+            }
+            state.activeWordIdx = wordsInSent[matchedLocalIdx].globalIdx;
+            updateWordHighlights();
+            scrollWordIntoView(state.activeWordIdx);
+          }
+        }
+      };
+
+      const scheduleFallbackStep = (wIdx) => {
+        if (sessionId !== speechSessionId || nativeBoundaryFired || wIdx >= wordsInSent.length) return;
+        for (let k = 0; k < wIdx; k++) {
+          state.completedWordIndices.add(wordsInSent[k].globalIdx);
+        }
+        state.activeWordIdx = wordsInSent[wIdx].globalIdx;
+        updateWordHighlights();
+        scrollWordIntoView(state.activeWordIdx);
+
+        const wordLen = wordsInSent[wIdx].word.length;
+        const baseMs = (165 + wordLen * 32) / rate;
+        registerTimeout(() => scheduleFallbackStep(wIdx + 1), baseMs);
+      };
+
+      registerTimeout(() => {
+        if (!nativeBoundaryFired && sessionId === speechSessionId) {
+          scheduleFallbackStep(1);
+        }
+      }, 240);
+
+      utterance.onend = () => {
+        if (sessionId !== speechSessionId) return;
+        wordsInSent.forEach(w => state.completedWordIndices.add(w.globalIdx));
+        updateWordHighlights();
+        registerTimeout(() => {
+          speakSentenceQueue(sentences, sentenceIdx + 1, sessionId);
+        }, 140);
+      };
+      utterance.onerror = () => {
+        if (sessionId !== speechSessionId) return;
+        wordsInSent.forEach(w => state.completedWordIndices.add(w.globalIdx));
+        speakSentenceQueue(sentences, sentenceIdx + 1, sessionId);
+      };
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function speakSingleWord(word, idx) {
+      stopAllSpeech();
+      AudioEngine.playTapTone(idx % 6);
+      state.activeWordIdx = idx;
+      updateWordHighlights();
+      const cleanWord = word.replace(/[.,!?;:'"]/g, '');
+      speakUtteranceClean(cleanWord, getEffectiveRate(), () => {
+        state.activeWordIdx = -1;
+        updateWordHighlights();
+      });
+    }
+
+    function scrollWordIntoView(globalIdx) {
+      const el = document.querySelector(`.word-token[data-idx="${globalIdx}"]`);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function updateWordHighlights() {
+      const tokens = document.querySelectorAll('.word-token');
+      tokens.forEach((el, idx) => {
+        el.classList.toggle('active-karaoke', idx === state.activeWordIdx);
+        el.classList.toggle('spoken-done', state.completedWordIndices.has(idx) && idx !== state.activeWordIdx);
+        el.classList.toggle('matched-word', state.matchedWordIndices.has(idx));
+        el.classList.toggle('missed-word', state.missedWordIndices.has(idx));
+      });
+    }
+
+    /*************************************************************************
+     * 7. CONFETTI
+     *************************************************************************/
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#facc15', '#34d399', '#60a5fa', '#f472b6', '#a78bfa', '#fb923c'];
+      const particles = Array.from({ length: 75 }, () => ({
+        x: canvas.width * (0.2 + Math.random() * 0.6),
+        y: canvas.height * 0.45,
+        vx: (Math.random() - 0.5) * 14,
+        vy: -Math.random() * 14 - 4,
+        size: Math.random() * 8 + 5,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rotation: Math.random() * 360,
+        vRot: (Math.random() - 0.5) * 12
+      }));
+
+      let frame = 0;
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.45;
+          p.rotation += p.vRot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rotation * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+          ctx.restore();
+        });
+        frame++;
+        if (frame < 75) requestAnimationFrame(animate);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      animate();
+    }
+
+    /*************************************************************************
+     * 8. RENDERING & NAVIGATION
+     *************************************************************************/
+    function getCurrentChapter() {
+      return bookData.chapters[state.chapterIdx] || bookData.chapters[0];
+    }
+
+    function getCurrentPart() {
+      const ch = getCurrentChapter();
+      return ch && ch.parts ? (ch.parts[state.partIdx] || ch.parts[0]) : null;
+    }
+
+    function selectChapter(idx) {
+      stopAllSpeech();
+      cancelRecordingSilently();
+      state.chapterIdx = idx;
+      state.partIdx = 0;
+      resetCurrentPartTransientState();
+      renderAll();
+    }
+
+    function selectPart(idx) {
+      stopAllSpeech();
+      cancelRecordingSilently();
+      state.partIdx = idx;
+      resetCurrentPartTransientState();
+      renderStage();
+      renderFeedbackBanner();
+    }
+
+    function nextPart() {
+      stopAllSpeech();
+      cancelRecordingSilently();
+      const ch = getCurrentChapter();
+      if (state.partIdx + 1 < ch.parts.length) {
+        state.partIdx++;
+      } else if (state.chapterIdx + 1 < bookData.chapters.length) {
+        state.chapterIdx++;
+        state.partIdx = 0;
+      } else {
+        state.chapterIdx = 0;
+        state.partIdx = 0;
+      }
+      resetCurrentPartTransientState();
+      renderAll();
+    }
+
+    function prevPart() {
+      stopAllSpeech();
+      cancelRecordingSilently();
+      if (state.partIdx > 0) {
+        state.partIdx--;
+      } else if (state.chapterIdx > 0) {
+        state.chapterIdx--;
+        state.partIdx = bookData.chapters[state.chapterIdx].parts.length - 1;
+      }
+      resetCurrentPartTransientState();
+      renderAll();
+    }
+
+    function resetCurrentPartTransientState() {
+      state.completedWordIndices.clear();
+      state.matchedWordIndices.clear();
+      state.missedWordIndices.clear();
+      state.lastEvaluation = null;
+      document.getElementById('feedback-banner').classList.add('hidden');
+    }
+
+    function toggleParentGuide() {
+      state.guideVisible = !state.guideVisible;
+      document.getElementById('guide-content').classList.toggle('hidden', !state.guideVisible);
+      document.getElementById('guide-toggle-btn').textContent = state.guideVisible ? 'Hide' : 'Show';
+    }
+
+    function toggleHindiHint() {
+      state.hintVisible = !state.hintVisible;
+      const box = document.getElementById('hint-hi-box');
+      const btn = document.getElementById('hint-toggle-btn');
+      if (box && btn) {
+        box.classList.toggle('hidden', !state.hintVisible);
+        btn.textContent = state.hintVisible ? 'Hide Hindi Hint' : 'हिन्दी अर्थ देखें';
+      }
+    }
+
+    function updateHeaderStats() {
+      document.getElementById('header-class-label').textContent = bookData.class_label || 'Class 1';
+      document.getElementById('header-book-title').textContent = bookData.book_title || '';
+      document.getElementById('star-count').textContent = state.stars;
+      const total = getTotalPartsCount();
+      const done = bookData.chapters.reduce((sum, ch) => {
+        return sum + ch.parts.filter(p => state.completedParts.has(p.id)).length;
+      }, 0);
+      document.getElementById('completed-parts-badge').textContent = `${done} / ${total} parts done`;
+      document.getElementById('chapter-count').textContent = bookData.chapters.length;
+    }
+
+    function renderChapterNav() {
+      const nav = document.getElementById('chapter-nav');
+      nav.innerHTML = bookData.chapters.map((ch, idx) => {
+        const active = idx === state.chapterIdx;
+        const doneCount = ch.parts.filter(p => state.completedParts.has(p.id)).length;
+        const allDone = ch.parts.length > 0 && doneCount === ch.parts.length;
+        const isPoem = ch.type === 'poem';
+
+        return `
+          <button
+            onclick="selectChapter(${idx})"
+            class="text-left p-2.5 sm:p-3 rounded-2xl border-2 transition-all shrink-0 lg:shrink w-56 lg:w-full flex flex-col gap-1 ${
+              active
+                ? 'bg-indigo-50 border-indigo-500 shadow-xs'
+                : 'bg-slate-50 border-slate-200 hover:bg-blue-50 hover:border-blue-300'
+            }"
+          >
+            <div class="flex items-center justify-between gap-2 w-full">
+              <div class="flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-lg text-[10px] font-black uppercase ${
+                  active ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-700'
+                }">
+                  Ch ${ch.chapter_number}
+                </span>
+                <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold ${
+                  isPoem ? 'bg-purple-100 text-purple-700' : 'bg-sky-100 text-sky-700'
+                }">
+                  ${isPoem ? 'Poem' : 'Story'}
+                </span>
+              </div>
+              <span class="text-[11px] font-extrabold ${allDone ? 'text-emerald-600' : 'text-slate-400'}">
+                ${allDone ? '✓ Done' : `${doneCount}/${ch.parts.length}`}
+              </span>
+            </div>
+            <p class="font-extrabold text-sm text-slate-900 truncate">${ch.chapter_title}</p>
+            <p class="font-hindi text-xs font-semibold text-slate-500 truncate">${ch.chapter_title_hi || ''}</p>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderLiveRecordingCard() {
+      if (!state.isListening) return '';
+      const pct = Math.max(0, Math.min(100, (state.recRemainingMs / state.recTotalMs) * 100));
+      return `
+        <div class="w-full bg-rose-50 border-2 border-rose-300 rounded-2xl p-4 shadow-sm flex flex-col gap-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-full bg-red-500 text-white flex items-center justify-center text-xl mic-recording-ring shrink-0">
+                🎙️
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-black text-rose-900 text-sm sm:text-base">Recording On — Speak Now!</span>
+                  <div class="flex items-center gap-0.5 h-5" aria-hidden="true">
+                    <span class="eq-bar"></span>
+                    <span class="eq-bar"></span>
+                    <span class="eq-bar"></span>
+                    <span class="eq-bar"></span>
+                    <span class="eq-bar"></span>
+                  </div>
+                </div>
+                <p id="rec-live-transcript" class="text-xs font-bold text-rose-700 truncate max-w-[240px] sm:max-w-[380px]">
+                  ${state.recLiveTranscript ? `"${state.recLiveTranscript}"` : 'Listening for your voice...'}
+                </p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+              <span id="rec-timer-label" class="text-xs font-black text-rose-800 bg-white px-2.5 py-1 rounded-lg border border-rose-200">
+                ${(state.recRemainingMs / 1000).toFixed(1)}s left
+              </span>
+              <button
+                onclick="finishAndEvaluateRecording()"
+                class="btn-tactile bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold px-3 py-1.5 rounded-xl"
+              >
+                Stop Now
+              </button>
+            </div>
+          </div>
+
+          <div class="w-full h-2 bg-rose-200 rounded-full overflow-hidden">
+            <div id="rec-countdown-bar" class="h-full bg-red-500 transition-all duration-100" style="width: ${pct}%"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderStage() {
+      const ch = getCurrentChapter();
+      const part = getCurrentPart();
+      const stage = document.getElementById('reading-stage');
+      if (!ch || !part) {
+        stage.innerHTML = `<p class="text-center text-slate-500 font-bold py-10">No reading content found in JSON.</p>`;
+        return;
+      }
+
+      const isPoem = ch.type === 'poem';
+      const words = part.text.trim().split(/\s+/);
+      const isPartDone = state.completedParts.has(part.id);
+
+      // Render word tokens (Poems insert line-break rhythm after commas/periods)
+      const passageHtml = words.map((w, idx) => {
+        const token = `<span
+          data-idx="${idx}"
+          onclick="speakSingleWord('${w.replace(/'/g, "\\'")}', ${idx})"
+          class="word-token ${idx === state.activeWordIdx ? 'active-karaoke' : ''} ${state.completedWordIndices.has(idx) && idx !== state.activeWordIdx ? 'spoken-done' : ''} ${state.matchedWordIndices.has(idx) ? 'matched-word' : ''} ${state.missedWordIndices.has(idx) ? 'missed-word' : ''}"
+        >${w}</span>`;
+        if (isPoem && /[,.;:!?]$/.test(w) && idx < words.length - 1) {
+          return token + '<br />';
+        }
+        return token;
+      }).join(' ');
+
+      stage.innerHTML = `
+        <!-- Chapter & Part Heading -->
+        <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-100">
+          <div>
+            <div class="flex flex-wrap items-center gap-2 mb-1">
+              <span class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-xs font-extrabold">
+                Chapter ${ch.chapter_number}
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold ${
+                isPoem ? 'bg-purple-100 text-purple-800' : 'bg-sky-100 text-sky-800'
+              }">
+                ${isPoem ? '🎵 Poem' : '📖 Story'}
+              </span>
+              ${isPartDone ? '<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">✓ Completed</span>' : ''}
+            </div>
+            <h2 class="text-xl sm:text-2xl font-black text-slate-900">
+              ${ch.chapter_title}
+            </h2>
+            <p class="font-hindi text-sm font-bold text-slate-500 mt-0.5">${ch.chapter_title_hi || ''}</p>
+          </div>
+
+          <button
+            id="hint-toggle-btn"
+            onclick="toggleHindiHint()"
+            class="btn-tactile px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-extrabold"
+          >
+            ${state.hintVisible ? 'Hide Hindi Hint' : 'हिन्दी अर्थ देखें'}
+          </button>
+        </div>
+
+        <!-- Part / Stanza Selector Pills -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+          ${ch.parts.map((p, idx) => {
+            const active = idx === state.partIdx;
+            const done = state.completedParts.has(p.id);
+            return `
+              <button
+                onclick="selectPart(${idx})"
+                class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap border-2 transition-all flex items-center gap-1.5 ${
+                  active
+                    ? 'bg-blue-600 text-white border-blue-700 shadow-xs'
+                    : done
+                      ? 'bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100'
+                      : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-blue-50'
+                }"
+              >
+                ${done ? '<span>✓</span>' : ''}
+                <span>${p.topic}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+
+        <!-- Toggleable Hindi Summary Hint -->
+        ${part.hint_hi ? `
+          <div id="hint-hi-box" class="${state.hintVisible ? '' : 'hidden'} bg-amber-50/80 border border-amber-200 rounded-2xl px-4 py-2.5 font-hindi text-xs sm:text-sm font-semibold text-amber-950">
+            <span class="font-extrabold text-amber-800">हिन्दी अर्थ:</span> ${part.hint_hi}
+          </div>
+        ` : ''}
+
+        <!-- Interactive Reading Passage Box -->
+        <div class="bg-gradient-to-b from-slate-50/70 to-amber-50/30 border-2 border-slate-200 rounded-3xl p-5 sm:p-8">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
+              ${part.topic} • Tap any word to hear it
+            </span>
+            <span class="text-[11px] font-extrabold text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full">
+              🎯 ${PASS_THRESHOLD}% match to pass
+            </span>
+          </div>
+          <div
+            id="passage-words"
+            class="${isPoem ? 'text-center text-2xl sm:text-3xl leading-[2.0]' : 'text-left text-xl sm:text-3xl leading-[1.9]'} font-bold text-slate-900 select-none"
+          >
+            ${passageHtml}
+          </div>
+        </div>
+
+        <!-- Live Animated Recording Card -->
+        ${renderLiveRecordingCard()}
+
+        <!-- Primary Action Bar -->
+        <div id="stage-controls" class="flex flex-wrap items-center justify-center gap-3 pt-1"></div>
+
+        <!-- Test Helper Row (for iframe / no-mic testing) -->
+        <div class="flex items-center justify-center gap-2 text-xs font-bold text-slate-400">
+          <span>Test without mic:</span>
+          <button onclick="simulateVoiceOutcome(true)" class="underline hover:text-emerald-600">Simulate Pass</button>
+          <span>•</span>
+          <button onclick="simulateVoiceOutcome(false)" class="underline hover:text-amber-600">Simulate Try Again</button>
+        </div>
+
+        <p id="mic-notice" class="hidden text-center text-xs font-bold text-rose-600 bg-rose-50 px-3 py-2 rounded-xl border border-rose-200"></p>
+
+        <!-- Bottom Prev / Next Part Footer -->
+        <div class="pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+          <button onclick="prevPart()" class="btn-tactile px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs sm:text-sm">
+            ← Previous
+          </button>
+          <span class="text-xs font-bold text-slate-400">
+            ${part.topic} of ${ch.parts.length}
+          </span>
+          <button onclick="nextPart()" class="btn-tactile px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs sm:text-sm">
+            Next Part →
+          </button>
+        </div>
+      `;
+
+      renderActionButtons();
+    }
+
+    function renderActionButtons() {
+      const container = document.getElementById('stage-controls');
+      if (!container) return;
+
+      const modeLabel = state.speedMode === 'paced' ? 'Paced' : `${getEffectiveRate()}x`;
+
+      container.innerHTML = `
+        <button
+          onclick="listenCurrentPart()"
+          class="btn-tactile px-6 py-3.5 rounded-2xl font-extrabold text-sm sm:text-base bg-blue-600 hover:bg-blue-700 text-white flex items-center gap-2"
+        >
+          🔊 Listen &amp; Follow (${modeLabel})
+        </button>
+
+        ${state.isSpeaking ? `
+          <button
+            onclick="stopAllSpeech()"
+            class="btn-tactile px-5 py-3.5 rounded-2xl font-extrabold text-sm sm:text-base bg-amber-500 hover:bg-amber-600 text-white flex items-center gap-2"
+          >
+            ⏹️ Stop Audio
+          </button>
+        ` : ''}
+
+        <button
+          onclick="startTimedVoiceCheck()"
+          class="btn-tactile px-6 py-3.5 rounded-2xl font-extrabold text-sm sm:text-base flex items-center gap-2 border-2 ${
+            state.isListening
+              ? 'bg-red-500 text-white border-red-600'
+              : 'bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-700'
+          }"
+        >
+          ${state.isListening ? '⏹️ Stop & Check' : '🎤 Read Aloud'}
+        </button>
+      `;
+    }
+
+    function renderFeedbackBanner() {
+      const banner = document.getElementById('feedback-banner');
+      const ev = state.lastEvaluation;
+      if (!ev) {
+        banner.classList.add('hidden');
+        return;
+      }
+
+      const transcriptDisplay = ev.transcript
+        ? `"${ev.transcript}"`
+        : '(No speech detected — try speaking closer to the microphone)';
+
+      banner.classList.remove('hidden');
+
+      if (ev.passed) {
+        banner.className = 'rounded-3xl border-2 border-emerald-300 bg-gradient-to-r from-emerald-50 to-teal-50 p-4 sm:p-5 shadow-md transition-all';
+        banner.innerHTML = `
+          <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="flex items-start gap-3.5">
+              <div class="w-12 h-12 rounded-2xl bg-emerald-500 text-white text-2xl flex items-center justify-center shrink-0 shadow-xs">
+                🎉
+              </div>
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="font-black text-emerald-950 text-lg sm:text-xl">${ev.feedbackPhrase}</h3>
+                  <span class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-xs font-extrabold">
+                    ${ev.accuracy}% Match • +1 ⭐
+                  </span>
+                </div>
+                <p class="text-xs sm:text-sm font-bold text-emerald-800 mt-1">
+                  You said: <span class="italic font-semibold text-emerald-950">${transcriptDisplay}</span>
+                </p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
+              <button
+                onclick="startTimedVoiceCheck()"
+                class="btn-tactile bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 font-extrabold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl"
+              >
+                ↻ Practice Again
+              </button>
+              <button
+                onclick="nextPart()"
+                class="btn-tactile bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl"
+              >
+                Next Part →
+              </button>
+            </div>
+          </div>
+        `;
+      } else {
+        banner.className = 'rounded-3xl border-2 border-amber-300 bg-gradient-to-r from-amber-50 to-orange-50 p-4 sm:p-5 shadow-md transition-all';
+        banner.innerHTML = `
+          <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="flex items-start gap-3.5">
+              <div class="w-12 h-12 rounded-2xl bg-amber-400 text-amber-950 text-2xl flex items-center justify-center shrink-0 shadow-xs">
+                💪
+              </div>
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="font-black text-amber-950 text-base sm:text-lg">
+                    Almost there! (${ev.accuracy}% match — need ${PASS_THRESHOLD}% to pass)
+                  </h3>
+                </div>
+                <p class="text-xs sm:text-sm font-bold text-amber-900 mt-1">
+                  You said: <span class="italic font-semibold text-slate-800">${transcriptDisplay}</span>
+                </p>
+                <p class="text-xs font-semibold text-amber-800 mt-1">
+                  ${ev.feedbackPhrase} Tap any amber word above to hear how it sounds!
+                </p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
+              <button
+                onclick="listenCurrentPart()"
+                class="btn-tactile bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl"
+              >
+                🔊 Listen First
+              </button>
+              <button
+                onclick="startTimedVoiceCheck()"
+                class="btn-tactile bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl"
+              >
+                🎤 Try Again
+              </button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    /*************************************************************************
+     * 9. LIVE JSON EDITOR / LOADER MODAL
+     *************************************************************************/
+    function openJsonModal() {
+      document.getElementById('json-error-bar').classList.add('hidden');
+      document.getElementById('json-editor-textarea').value = JSON.stringify(bookData, null, 2);
+      const modal = document.getElementById('json-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeJsonModal() {
+      const modal = document.getElementById('json-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function applyLiveJson() {
+      const raw = document.getElementById('json-editor-textarea').value;
+      const errBar = document.getElementById('json-error-bar');
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed.chapters || !Array.isArray(parsed.chapters) || parsed.chapters.length === 0) {
+          throw new Error("JSON must include a non-empty 'chapters' array.");
+        }
+        bookData = parsed;
+        state.chapterIdx = 0;
+        state.partIdx = 0;
+        resetCurrentPartTransientState();
+        errBar.classList.add('hidden');
+        closeJsonModal();
+        renderAll();
+      } catch (e) {
+        errBar.textContent = "JSON Error: " + e.message;
+        errBar.classList.remove('hidden');
+      }
+    }
+
+    function resetDefaultJson() {
+      bookData = JSON.parse(JSON.stringify(DEFAULT_BOOK_DATA));
+      document.getElementById('json-editor-textarea').value = JSON.stringify(bookData, null, 2);
+      document.getElementById('json-error-bar').classList.add('hidden');
+      state.chapterIdx = 0;
+      state.partIdx = 0;
+      resetCurrentPartTransientState();
+      renderAll();
+    }
+
+    function copyJsonSchema() {
+      const textarea = document.getElementById('json-editor-textarea');
+      textarea.select();
+      document.execCommand('copy');
+      const btn = document.getElementById('copy-json-btn');
+      btn.textContent = '✓ Copied!';
+      setTimeout(() => { btn.textContent = 'Copy JSON'; }, 1800);
+    }
+
+    function renderAll() {
+      updateHeaderStats();
+      renderChapterNav();
+      renderStage();
+      renderFeedbackBanner();
+    }
+
+    window.speechSynthesis.onvoiceschanged = () => {
+      populateVoices();
+    };
+
+    window.onload = () => {
+      loadProgress();
+      populateVoices();
+      renderAll();
+    };
+  </script>
+</body>
+</html>
